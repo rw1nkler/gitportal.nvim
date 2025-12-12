@@ -7,15 +7,15 @@
 </div>
 
 ## ꩜ Table of contents
-* [Use cases](#-use-cases)
-* [Demo](#-gitportal-in-action)
-* [Requirements](#-requirements)
-* [Installation](#-installation)
-* [Options](#-options)
-* [Setup](#-basic-setup)
-* [Commands](#-commands)
-* [Supported hosts](#-supported-git-providers)
-* [How this plugin stacks up against others](#-comparison-against-other-popular-git-browsing-plugins)
+* [Use cases](#use-cases)
+* [Demo](#gitportal-in-action)
+* [Requirements](#requirements)
+* [Installation](#installation)
+* [Options](#options)
+* [Setup](#basic-setup)
+* [Commands](#commands)
+* [Supported hosts](#supported-git-providers)
+* [How this plugin stacks up against others](#comparison-against-other-popular-git-browsing-plugins)
 
 ## ꩜ Use cases
 #### You want to quickly share a file with a coworker 
@@ -40,23 +40,18 @@ Please note that the branch/commit must be available locally for it to switch au
 ## ꩜ Installation
 - [lazy.nvim](https://github.com/folke/lazy.nvim)
 ```lua
-return { 'trevorhauter/gitportal.nvim' }
+return { 'https://codeberg.org/trevorhauter/gitportal.nvim' }
 ```
 
-- [packer.nvim](https://github.com/wbthomason/packer.nvim)
+- [vim-plug](https://github.com/junegunn/vim-plug)
 ```lua
-use { 'trevorhauter/gitportal.nvim' }
-```
-
-- [vim-lug](https://github.com/junegunn/vim-plug)
-```lua
-Plug 'trevorhauter/gitportal.nvim'
+Plug 'https://codeberg.org/trevorhauter/gitportal.nvim'
 ``` 
 
 ## ꩜ Options
 **`GitPortal`** comes with the following options by default.
 
-If you wish to keep these defaults, no configuration is required. To customize them, all you have to do is call `setup` with your overrides. An example can be seen in the basic setup below. You can read more about the default options on the [wiki](https://github.com/trevorhauter/gitportal.nvim/wiki/Options).
+If you wish to keep these defaults, no configuration is required. To customize them, all you have to do is call `setup` with your overrides. An example can be seen in the basic setup below. You can read more about the default options on the [wiki](https://codeberg.org/trevorhauter/gitportal.nvim/wiki/Options).
 ```lua
 {
     -- Permalink generation | Include current line in URL regardless of current mode
@@ -84,7 +79,7 @@ If you wish to keep these defaults, no configuration is required. To customize t
 ## ꩜ Basic setup
 Here is a brief example of the available functions and how I have them set up in my personal config.
 
-**Note**: `setup()` is only required if you are going to use [autocommands](#-commands) or override any of GitPortals defaults.
+**Note**: `setup()` is only required if you are going to use [autocommands](#commands) or override any of GitPortals defaults.
 
 ```lua
 local gitportal = require("gitportal")
@@ -142,7 +137,7 @@ Git host                           | Supported          | Self host support
 [GitLab](https://gitlab.com/)       | :white_check_mark: | :white_check_mark:
 [Onedev](https://onedev.io/)        | N/A                | :white_check_mark:
 
-We are working hard to add more hosts for git, including self hosted options. If you'd like to use a host not yet listed, please check out our [enhancement issues](https://github.com/trevorhauter/gitportal.nvim/issues?q=is%3Aopen+is%3Aissue+label%3Aenhancement) to see if an issue is present. If you don't see an issue created for your desired host, please create one!
+We are working hard to add more hosts for git, including self hosted options. If you'd like to use a host not yet listed, please check out our [issues](https://codeberg.org/trevorhauter/gitportal.nvim/issues) to see if an issue is present. If you don't see an issue created for your desired host, please create one!
 
 ## ꩜ Comparison against other popular git browsing plugins
 
