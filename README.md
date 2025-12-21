@@ -3,7 +3,8 @@
 # gitportal.nvim
 #### Bridging the gap between your favorite git host and neovim.
 
-<img alt="Git Portal" height="175" src="/assets/gitportal-icon.png" />
+<img alt="Git Portal" height="225" src="assets/gitportal-icon.png?raw=true" />
+
 </div>
 
 ## ꩜ Table of contents
