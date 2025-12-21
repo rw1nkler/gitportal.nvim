@@ -133,6 +133,7 @@ The following command is created upon setup that takes several arguments.
 Git host                           | Supported          | Self host support 
 ------------------------------------|--------------------|---------------------------
 [Bitbucket](https://bitbucket.org/) | :white_check_mark: | :white_check_mark:
+[Codeberg](https://codeberg.org/)   | :white_check_mark: | N/A (Uses forgejo)
 [Forgejo](https://forgejo.org/)     | N/A                | :white_check_mark:
 [GitHub](https://github.com/)       | :white_check_mark: | :white_check_mark:
 [GitLab](https://gitlab.com/)       | :white_check_mark: | :white_check_mark:
