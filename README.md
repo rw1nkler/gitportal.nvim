@@ -117,17 +117,15 @@ end)
 ## ꩜ Commands
 If you prefer to use commands over calling gitportals functions directly, you can use the following commands 
 
-**Note**: `setup()` is required to use autocommands!
-
-The following command is created upon setup that takes several arguments. 
+The following command takes several arguments. 
 ```lua
 :GitPortal [action] -- browse_file (default) | open_link | copy_link_to_clipboard
 ```
 
-- `:GitPortal` -- Opens the current file in your browser at the correct branch/commit.
+- `:GitPortal` -- Opens the current file in your browser at the correct branch/commit. If a range is selected, opens the link for the selected lines.
 - `:GitPortal browse_file` -- Same as above.
 - `:GitPortal open_link` -- Opens a githost link in neovim, switching to the branch/commit depending on options.
-- `:GitPortal copy_link_to_clipboard` -- Generates a permalink to the current file and copies it to your system clipboard.   
+- `:GitPortal copy_link_to_clipboard` -- Generates a permalink to the current file and copies it to your system clipboard. If a range is selected, copies the link for the selected lines.
 
 ## ꩜ Supported git providers
 Git host                           | Supported          | Self host support 

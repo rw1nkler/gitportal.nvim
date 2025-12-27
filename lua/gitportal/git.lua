@@ -215,7 +215,7 @@ function M.checkout_branch_or_commit(branch_or_commit)
     cli.log_error("Couldn't switch to branch or commit. Config value of '" .. switch_config .. "' is invalid.")
 end
 
-function M.get_git_url_for_current_file(remote)
+function M.get_git_url_for_current_file(remote, line1, line2)
     if M.can_open_current_file() == false then
         return nil
     end
@@ -236,7 +236,9 @@ function M.get_git_url_for_current_file(remote)
 
     local permalink = git_providers[git_host].assemble_permalink(base_url, branch_or_commit, git_path)
 
-    if vim.fn.mode() ~= "n" or config.options.always_include_current_line == true then
+    if line1 and line2 then
+        permalink = permalink .. git_providers[git_host].generate_url_params(line1, line2)
+    elseif vim.fn.mode() ~= "n" or config.options.always_include_current_line == true then
         -- Current visual selection line range.
         local start_line, end_line = unpack(vim.fn.sort({ vim.fn.line("v"), vim.fn.line(".") }))
         permalink = permalink .. git_providers[git_host].generate_url_params(start_line, end_line)

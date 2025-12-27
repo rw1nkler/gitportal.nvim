@@ -14,7 +14,7 @@ end
 function M.open_file_in_browser(options)
     options = options or {}
     local remote = options["remote"] or config.options.default_remote
-    local git_url = git_utils.get_git_url_for_current_file(remote)
+    local git_url = git_utils.get_git_url_for_current_file(remote, options.line1, options.line2)
 
     if git_url ~= nil then
         if string.find(git_url, "http", 0, true) == nil then
@@ -42,7 +42,7 @@ end
 function M.copy_link_to_clipboard(options)
     options = options or {}
     local remote = options["remote"] or config.options.default_remote
-    local git_url = git_utils.get_git_url_for_current_file(remote)
+    local git_url = git_utils.get_git_url_for_current_file(remote, options.line1, options.line2)
 
     if git_url ~= nil then
         if string.find(git_url, "http", 0, true) == nil then
