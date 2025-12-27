@@ -41,7 +41,7 @@ Please note that the branch/commit must be available locally for it to switch au
 ## ꩜ Installation
 - [lazy.nvim](https://github.com/folke/lazy.nvim)
 ```lua
-return { 'https://codeberg.org/trevorhauter/gitportal.nvim' }
+return { url = 'https://codeberg.org/trevorhauter/gitportal.nvim' }
 ```
 
 - [vim-plug](https://github.com/junegunn/vim-plug)
