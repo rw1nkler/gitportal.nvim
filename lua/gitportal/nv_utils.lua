@@ -28,38 +28,25 @@ end
 function M.highlight_line_range(start_line, end_line)
     -- Given a visual line range, highlight the lines!
     local bufnr = vim.api.nvim_get_current_buf()
-    local ns_id = vim.api.nvim_create_namespace("temporary_highlight")
-
+    local ns_id = vim.api.nvim_create_namespace("")
     -- The lines are 0 indexed.
-    local start_line_y = start_line - 1
-    local end_line_y = end_line
-    local end_line_x
+    local start_line = math.max(0, start_line - 1)
+    local end_col = (vim.api.nvim_buf_line_count(0) == end_line) and -1 or 0
 
-    if start_line_y < 0 then
-        start_line_y = 0
-    end
-
-    if vim.api.nvim_buf_line_count(0) == end_line_y then
-        end_line_x = -1
-    else
-        end_line_x = 0
-    end
-
-    vim.highlight.range(bufnr, ns_id, "Visual", { start_line_y, 0 }, { end_line_y, end_line_x }, "v")
+    vim.highlight.range(bufnr, ns_id, "Visual", { start_line, 0 }, { end_line, end_col }, "v")
 
     -- Create an auto command that clears the highlight when leaving visual mode
-    local auto_cmd_id
-    auto_cmd_id = vim.api.nvim_create_autocmd("ModeChanged", {
+    vim.api.nvim_create_autocmd("ModeChanged", {
         callback = function()
-            if M.user_in_visual_mode() == false then
-                vim.api.nvim_buf_clear_namespace(bufnr, ns_id, 0, -1) -- Remove the created namespace
-                vim.api.nvim_del_autocmd(auto_cmd_id) -- Remove the created autocommand
+            if not M.user_in_visual_mode() then
+                vim.api.nvim_buf_clear_namespace(bufnr, ns_id, 0, -1)
+                return true  -- remove the autocommand
             end
         end,
     })
 
     -- set the users cursor pos. it's not 0 indexed.
-    vim.api.nvim_win_set_cursor(0, { end_line_y, 0 })
+    vim.api.nvim_win_set_cursor(0, { end_line, 0 })
 end
 
 function M.highlight_line_range_for_new_buffer(start_line, end_line)
