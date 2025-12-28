@@ -1,24 +1,12 @@
 -- CONFIGURATION FOR ALL SUPPORT GIT PROVIDERS
 
+-- TODO: Is this robust enough?
 local function standard_line_range_parser(url)
-    local start_line, end_line = nil, nil
-
-    -- TODO: Is this robust enough?
-    if string.find(url, "#L", 0, true) ~= nil then
-        start_line = url:match("#L(%d+)")
-        if string.find(url, "-", 0, true) ~= nil then
-            end_line = url:match("#L%d+%-L?(%d+)$")
-        end
+    local start_line = url:match("#L(%d+)")
+    if start_line then
+        local end_line = url:match("#L%d+%-L?(%d+)$")
+        return tonumber(start_line), tonumber(end_line or start_line)
     end
-
-    if start_line ~= nil then
-        if end_line == nil then
-            end_line = start_line
-        end
-        start_line = tonumber(start_line)
-        end_line = tonumber(end_line)
-    end
-    return start_line, end_line
 end
 
 -- ****
@@ -38,22 +26,11 @@ local bitbucket = {
     end,
     name = "bitbucket",
     parse_line_range = function(url)
-        local start_line, end_line = nil, nil
-        if string.find(url, "#lines", 0, true) ~= nil then
-            start_line = url:match("#lines%-(%d+)")
-            if string.find(url, ":", 0, true) ~= nil then
-                end_line = url:match("#lines%-%d+:(%d+)$")
-            end
+        local start_line = url:match("#lines%-(%d+)")
+        if start_line then
+            local end_line = url:match("#lines%-%d+:(%d+)$")
+            return tonumber(start_line), tonumber(end_line or start_line)
         end
-
-        if start_line ~= nil then
-            if end_line == nil then
-                end_line = start_line
-            end
-            start_line = tonumber(start_line)
-            end_line = tonumber(end_line)
-        end
-        return start_line, end_line
     end,
     -- bitbuck URLs ALWAYS use current commit hash
     always_use_commit_hash_in_url = true,
@@ -165,15 +142,10 @@ local onedev = {
     end,
     name = "onedev", -- completely self hosted
     parse_line_range = function(url)
-        local first_line, second_line = nil, nil
-        if string.find(url, "position=source", 0, true) ~= nil then
-            first_line, second_line = url:match("position=source%-(%d+)%.%d+%-(%d+)%.")
+        local first_line, second_line = url:match("position=source%-(%d+)%.%d+%-(%d+)%.")
+        if first_line and second_line then
+            return tonumber(first_line), tonumber(second_line)
         end
-        if first_line ~= nil and second_line ~= nil then
-            first_line = tonumber(first_line)
-            second_line = tonumber(second_line)
-        end
-        return first_line, second_line
     end,
     always_use_commit_hash_in_url = false,
     regex = "/.+/([^/]+)/~files/(.+)",
