@@ -1,7 +1,6 @@
 local cli = require("gitportal.cli")
 local git_providers = require("gitportal.git_providers")
 local git_utils = require("gitportal.git")
-local lua_utils = require("gitportal.lua_utils")
 
 local M = {}
 
@@ -11,7 +10,7 @@ local function parse_url_remainder(remainder, githost)
     -- This is everything after /blob/. Problem is, branches can have a '/' in them, so we need to carefully
     -- determine where the branch_or_commit ends and the file_path beings
     -- (Example of difficult url '/githost/gitlab/tests/run_tests.lua' -> 'githost/gitlab' is the branch name)
-    local url_parts = lua_utils.split_string(remainder, "/")
+    local url_parts = vim.split(remainder, "/")
     local branch_or_commit = ""
     local file_path = ""
 
