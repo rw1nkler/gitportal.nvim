@@ -237,7 +237,8 @@ function M.get_git_url_for_current_file(remote)
     local permalink = git_providers[git_host].assemble_permalink(base_url, branch_or_commit, git_path)
 
     if vim.fn.mode() ~= "n" or config.options.always_include_current_line == true then
-        local start_line, end_line = nv_utils.get_visual_selection_lines()
+        -- Current visual selection line range.
+        local start_line, end_line = unpack(vim.fn.sort({ vim.fn.line("v"), vim.fn.line(".") }))
         permalink = permalink .. git_providers[git_host].generate_url_params(start_line, end_line)
     end
 

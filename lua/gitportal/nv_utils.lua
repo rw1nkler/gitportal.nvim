@@ -9,19 +9,6 @@ function M.is_valid_buffer_type()
     return buftype ~= "nofile"
 end
 
-function M.get_visual_selection_lines()
-    -- Get the start and end line numbers of the current visual selection
-    local start_line = vim.fn.line("v") -- Get visual start line
-    local end_line = vim.fn.line(".") -- Get current cursor line
-
-    -- Make sure start_line is less than end_line
-    if start_line > end_line then
-        start_line, end_line = end_line, start_line
-    end
-
-    return start_line, end_line
-end
-
 function M.open_file(file_name)
     vim.cmd("edit " .. file_name)
 end
