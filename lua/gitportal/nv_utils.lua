@@ -1,19 +1,12 @@
 -- These are utils that do vim things like find what lines are highlighted in visual mode
 local M = {}
 
-function M.get_current_buf_type()
-    local bufnr = vim.api.nvim_get_current_buf()
-    return vim.api.nvim_buf_get_option(bufnr, "buftype")
-end
-
 function M.is_valid_buffer_type()
     -- In the context of gitportal, a valid buffer type is one that we can open in github!
-    local buf_type = M.get_current_buf_type()
-    if buf_type == "nofile" then
-        return false
-    else
-        return true
-    end
+    local buftype = vim.api.nvim_get_option_value("buftype", {
+      buf = vim.api.nvim_get_current_buf()
+    })
+    return buftype ~= "nofile"
 end
 
 function M.get_visual_selection_lines()
