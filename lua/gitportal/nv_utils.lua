@@ -14,11 +14,7 @@ function M.open_file(file_name)
 end
 
 function M.user_in_visual_mode()
-    if vim.fn.mode() ~= "v" and vim.fn.mode() ~= "V" then
-        return false
-    else
-        return true
-    end
+    return vim.fn.mode():match("[vV\22]")
 end
 
 function M.enter_visual_mode()
