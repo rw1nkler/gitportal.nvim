@@ -32,6 +32,9 @@ local function parse_url_remainder(remainder, githost)
 
     -- Trim any of the end url stuff off of out file path
     local cleaned_file_path = file_path:match("([^\n%?#]+)")
+    if githost == "sourcehut" then
+        cleaned_file_path = string.gsub(cleaned_file_path, "^item/", "")
+    end
 
     return branch_or_commit, cleaned_file_path
 end

@@ -181,6 +181,24 @@ local onedev = {
     url = nil,
 }
 
+-- ****
+-- SOURCEHUT
+-- ****
+local sourcehut = {
+    assemble_permalink = function(remote_url, branch_or_commit, git_path)
+        return table.concat({ remote_url, "/tree/", branch_or_commit.name, "/item/", git_path })
+    end,
+    generate_url_params = function(start_line, _end_line)
+        return "#L" .. start_line
+    end,
+    parse_line_range = standard_line_range_parser,
+    always_use_commit_hash_in_url = false,
+    name = "sr.ht",
+    regex = "/.+/([^/]+)/tree/(.+)",
+    ssh_str = "git@git.sr.ht",
+    url = "https://git.sr.ht/",
+}
+
 local GIT_PROVIDERS = {
     bitbucket = bitbucket,
     codeberg = codeberg,
@@ -188,6 +206,7 @@ local GIT_PROVIDERS = {
     github = github,
     gitlab = gitlab,
     onedev = onedev,
+    sourcehut = sourcehut,
 }
 
 return GIT_PROVIDERS

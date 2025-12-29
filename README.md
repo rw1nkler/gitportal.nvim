@@ -41,7 +41,7 @@ Please note that the branch/commit must be available locally for it to switch au
 ## ꩜ Installation
 - [lazy.nvim](https://github.com/folke/lazy.nvim)
 ```lua
-return { 'https://codeberg.org/trevorhauter/gitportal.nvim' }
+return { url = 'https://codeberg.org/trevorhauter/gitportal.nvim' }
 ```
 
 - [vim-plug](https://github.com/junegunn/vim-plug)
@@ -138,6 +138,7 @@ Git host                           | Supported          | Self host support
 [GitHub](https://github.com/)       | :white_check_mark: | :white_check_mark:
 [GitLab](https://gitlab.com/)       | :white_check_mark: | :white_check_mark:
 [Onedev](https://onedev.io/)        | N/A                | :white_check_mark:
+[SourceHut](https://sr.ht/)        | :white_check_mark:                | :x:
 
 We are working hard to add more hosts for git, including self hosted options. If you'd like to use a host not yet listed, please check out our [issues](https://codeberg.org/trevorhauter/gitportal.nvim/issues) to see if an issue is present. If you don't see an issue created for your desired host, please create one!
 
