@@ -20,22 +20,21 @@ describe("Git url parsing", function()
 
     -- TODO: Can we maybe mock this in chunks only where relevant?
     mock_git_helper.branch_or_commit_exists = function(param)
-        -- Hard coded branch values
-        if param == "main" or param == "master" or param == "githost/gitlab" or param == "feature/mfError" then
-            return "asdfjkl;asdfjkl;" -- We just check if the return is truthy
-        end
-
-        -- Hard coded commit values
         if
-            param == "376596caaa683e6f607c45d6fe1b6834070c517a"
+            -- Hard coded branch values
+            param == "main"
+            or param == "master"
+            or param == "githost/gitlab"
+            or param == "feature/mfError"
+            -- Hard coded commit values (TODO: I don't think these actually do much)
+            or param == "376596caaa683e6f607c45d6fe1b6834070c517a"
             or param == "7e14d7545918b9167dd65bea8da454d2e389df5b"
             or param == "3130016177a84bf5e0f36c7c70ad434dca121d4b"
         then
-            return "asdefjkl;asdfjkl;"
+            return "asdfjkl;asdfjkl;" -- We just check if the return is truthy
         end
 
-        -- This is the "falsey" return value. Keep in mind lua does not technically interpret empty string
-        -- as falsey
+        -- This is the "falsey" return value
         return ""
     end
 
@@ -70,7 +69,7 @@ describe("Git url parsing", function()
         assert_parsed_url(url, expected_result)
     end)
 
-    it("Parse github URL with alternate branch name", function()
+    it("Parse github URL with difficult branch name", function()
         remote_url = "https://github.com/trevorhauter/gitportal.nvim.git"
         -- In this case, the branch name is "githost/gitlab"
         local url = "https://github.com/trevorhauter/gitportal.nvim/blob/githost/gitlab/tests/run_tests.lua"
@@ -172,7 +171,7 @@ describe("Git url parsing", function()
         assert_parsed_url(url, expected_result)
     end)
 
-    it("Parse self hosted forgejo ssh url", function()
+    it("Parse self hosted forgejo ssh URL", function()
         remote_url = "git@localhost:trevorhauter/advanced-app.git"
         config.options.git_provider_map = { ["git@localhost:trevorhauter/advanced-app.git"] = "forgejo" }
         local url = "http://localhost:3000/trevorhauter/advanced-app/src/branch/main/components/test.py"
@@ -201,7 +200,7 @@ describe("Git url parsing", function()
         assert_parsed_url(url, expected_result)
     end)
 
-    it("Parse self hosted onedev URL random commit", function()
+    it("Parse self hosted onedev URL with commit", function()
         remote_url = "http://localhost:6610/advanced-app"
         config.options.git_provider_map = { ["http://localhost:6610/advanced-app"] = "onedev" }
         local url =
@@ -214,7 +213,7 @@ describe("Git url parsing", function()
         assert_parsed_url(url, expected_result)
     end)
 
-    it("Parse self host onedev ssh url", function()
+    it("Parse self host onedev ssh URL", function()
         remote_url = "ssh://localhost:6610/advanced-app"
         config.options.git_provider_map = { ["ssh://localhost:6610/advanced-app"] = "onedev" }
         local url =
@@ -231,7 +230,7 @@ describe("Git url parsing", function()
     -- START bitbucket tests
     -- ****
 
-    it("Parse self hosted bitbucket url", function()
+    it("Parse self hosted bitbucket URL", function()
         remote_url = "http://localhost:6610/advanced-app"
         config.options.git_provider_map = { ["http://localhost:6610/advanced-app"] = "bitbucket" }
         local url =
@@ -244,7 +243,7 @@ describe("Git url parsing", function()
         assert_parsed_url(url, expected_result)
     end)
 
-    it("Parse bitbucket url", function()
+    it("Parse bitbucket URL", function()
         remote_url = "https://trevor35@bitbucket.org/gitportal/gitportal.git"
         local url =
             "https://bitbucket.org/gitportal/gitportal/src/3aab4c7d747b58bcb14abd7b408a7b8636ebec83/components/test.jsx"
@@ -256,7 +255,7 @@ describe("Git url parsing", function()
         assert_parsed_url(url, expected_result)
     end)
 
-    it("Parse bitbucket ssh url", function()
+    it("Parse bitbucket ssh URL", function()
         remote_url = "git@bitbucket.org:gitportal/gitportal.git"
         local url = "https://bitbucket.org/gitportal/gitportal/src/main/components/test.jsx"
         local expected_result = {
