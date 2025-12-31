@@ -202,21 +202,23 @@ function M.get_git_url_for_current_file(remote, line1, line2)
         return nil
     end
 
-    local base_url = M.get_base_git_host_url(remote)
     local git_host = M.determine_git_host(remote)
-    local branch_or_commit = M.get_branch_or_commit(git_host)
-    local git_path = M.get_git_file_path()
-
     if not git_host then
         cli.log_error("Couldn't determine git host!")
         return nil
-    elseif not branch_or_commit then
+    end
+
+    local branch_or_commit = M.get_branch_or_commit(git_host)
+    if not branch_or_commit then
         cli.log_error("Couldn't find the current branch or commit!")
         return nil
     end
 
-    local permalink = git_providers[git_host].assemble_permalink(base_url, branch_or_commit, git_path)
-
+    local permalink = git_providers[git_host].assemble_permalink(
+        M.get_base_git_host_url(remote),
+        branch_or_commit,
+        M.get_git_file_path()
+    )
     if line1 and line2 then
         permalink = permalink .. git_providers[git_host].generate_url_params(line1, line2)
     elseif vim.fn.mode() ~= "n" or config.options.always_include_current_line then
