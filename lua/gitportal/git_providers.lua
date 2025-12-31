@@ -171,7 +171,7 @@ local sourcehut = {
     url = "https://git.sr.ht/",
 }
 
-local GIT_PROVIDERS = {
+return {
     bitbucket = bitbucket,
     codeberg = codeberg,
     forgejo = forgejo,
@@ -180,5 +180,3 @@ local GIT_PROVIDERS = {
     onedev = onedev,
     sourcehut = sourcehut,
 }
-
-return GIT_PROVIDERS
