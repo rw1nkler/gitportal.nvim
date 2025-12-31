@@ -178,7 +178,7 @@ function M.checkout_branch_or_commit(branch_or_commit)
 
     if switch_config == "ask_first" then
         local response = vim.fn.input("Switch to branch/commit '" .. branch_or_commit .. "'? (y/n): ")
-        if response ~= "Y" and response ~= "y" then
+        if not response:lower() == "y" then
             return
         end
     end
