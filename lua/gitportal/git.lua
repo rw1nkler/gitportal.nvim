@@ -70,9 +70,7 @@ function M.branch_or_commit_exists(branch_or_commit)
 end
 
 function M.is_commit_hash(branch_or_commit)
-    local pattern = "^" .. string.rep("%x", 40) .. "$"
-    local match = branch_or_commit:match(pattern)
-    return match ~= nil and match ~= ""
+    return branch_or_commit:match("^" .. string.rep("%x", 40) .. "$")
 end
 
 function M.get_git_file_path()
