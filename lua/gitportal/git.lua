@@ -282,12 +282,11 @@ function M.open_file_from_git_url(parsed_url)
             -- If the buftype is normal, i.e. we're already in a file like buftype, we can highlight the lines
             -- normal
             nv_utils.open_file(absolute_file_path)
-            nv_utils.highlight_line_range(parsed_url.start_line, parsed_url.end_line)
-            nv_utils.enter_visual_mode()
+            nv_utils.select_line_range(parsed_url.start_line, parsed_url.end_line)
         else
             -- If our buftype is nofile, i.e. nvimtree, set an autocmd to wait for our buffer to change before
             -- line highlighting
-            nv_utils.highlight_line_range_for_new_buffer(parsed_url.start_line, parsed_url.end_line)
+            nv_utils.select_line_range_for_new_buffer(parsed_url.start_line, parsed_url.end_line)
             nv_utils.open_file(absolute_file_path)
         end
     else
