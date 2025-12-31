@@ -75,11 +75,8 @@ end
 
 function M.get_git_file_path()
     -- Gets a path of the file relative the the base git directory.
-    -- Get the full path of the current file
-    local current_file_path = get_cwd()
     local git_root_dir = M.get_git_root_dir()
-    local git_path = current_file_path:sub(#git_root_dir + 2) -- Have to add one so we don't repeat last char
-    return git_path
+    return get_cwd():sub(#git_root_dir + 2) -- Have to add one so we don't repeat last char
 end
 
 function M.can_open_current_file()
