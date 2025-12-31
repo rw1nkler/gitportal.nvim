@@ -4,7 +4,7 @@ local M = {}
 function M.is_valid_buffer_type()
     -- In the context of gitportal, a valid buffer type is one that we can open in github!
     local buftype = vim.api.nvim_get_option_value("buftype", {
-      buf = vim.api.nvim_get_current_buf()
+        buf = vim.api.nvim_get_current_buf(),
     })
     return buftype ~= "nofile"
 end
@@ -36,7 +36,7 @@ function M.highlight_line_range(start_line, end_line)
         callback = function()
             if not M.user_in_visual_mode() then
                 vim.api.nvim_buf_clear_namespace(bufnr, ns_id, 0, -1)
-                return true  -- remove the autocommand
+                return true -- remove the autocommand
             end
         end,
     })
