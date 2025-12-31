@@ -9,13 +9,7 @@ local M = {}
 
 local function get_cwd()
     local buf_name = vim.api.nvim_buf_get_name(0)
-    if buf_name and buf_name ~= "" then
-        -- If a buffer is open, return the path of the current buffer
-        return buf_name
-    else
-        -- If no buffer is open, return the current working directory
-        return vim.fn.getcwd()
-    end
+    return (buf_name and buf_name ~= "") and buf_name or vim.fn.getcwd()
 end
 
 function M.get_git_root_dir()
@@ -45,20 +39,17 @@ end
 
 function M.determine_git_host(remote)
     local remote_url = M.get_remote_url(remote)
-    if remote_url == nil then
+    if not remote_url then
         return nil
     end
 
     -- See if the user has specified the provider for this repository
-    local provider
-    if config.options.git_provider_map ~= nil then
+    if config.options.git_provider_map then
         provider = M.get_provider_info_from_map(remote_url)
-        if provider then
-            if type(provider) == "string" then
-                return provider
-            elseif type(provider) == "table" then
-                return provider.provider
-            end
+        if type(provider) == "string" then
+            return provider
+        elseif type(provider) == "table" then
+            return provider.provider
         end
     end
 
@@ -95,7 +86,7 @@ end
 
 function M.can_open_current_file()
     -- Check to confirm we are in a git repo and not in a nofile like buffer
-    if nv_utils.is_valid_buffer_type() == false then
+    if not nv_utils.is_valid_buffer_type() then
         cli.log_error("Cannot open current buffer in browser!")
         return false
     end
@@ -114,23 +105,19 @@ function M.get_branch_or_commit(git_host)
 
     if
         branch_or_commit == "HEAD\n"
-        or config.options.always_use_commit_hash_in_url == true
-        or git_providers[git_host].always_use_commit_hash_in_url == true
+        or config.options.always_use_commit_hash_in_url
+        or git_providers[git_host].always_use_commit_hash_in_url
     then
         branch_or_commit = cli.run_command("git rev-parse HEAD")
         revision_type = "commit"
     end
 
     if branch_or_commit then
-        branch_or_commit = branch_or_commit:gsub("\n", "")
-    else
-        return nil
+        return {
+            name = branch_or_commit:gsub("\n", ""),
+            type = revision_type,
+        }
     end
-
-    return {
-        name = branch_or_commit,
-        type = revision_type,
-    }
 end
 
 function M.parse_remote_url(remote_url)
@@ -142,7 +129,7 @@ function M.parse_remote_url(remote_url)
     local temp_url = remote_url
     -- For any of the non-self-hosted git hosts, trim here
     for _, host_info in pairs(git_providers) do
-        if host_info.ssh_str ~= nil and host_info.url ~= nil then
+        if host_info.ssh_str and host_info.url then
             remote_url = remote_url:gsub(host_info.ssh_str .. ":", host_info.url)
         end
     end
@@ -168,14 +155,14 @@ function M.get_base_git_host_url(remote)
     local base_git_host_url
     local remote_url = M.get_remote_url(remote)
 
-    if config.options.git_provider_map ~= nil then
+    if config.options.git_provider_map then
         local provider_info = M.get_provider_info_from_map(remote_url)
         if provider_info and type(provider_info) == "table" then
             base_git_host_url = provider_info.base_url
         end
     end
 
-    if base_git_host_url ~= nil then
+    if base_git_host_url then
         return base_git_host_url
     end
 
@@ -202,7 +189,7 @@ function M.checkout_branch_or_commit(branch_or_commit)
     end
 
     local output = cli.run_command("git checkout " .. branch_or_commit)
-    if output == nil then
+    if not output then
         cli.log_error(
             "\nFailed to switch branches! \n(Could there be unstashed work? Is the commit/branch available locally?)"
         )
@@ -216,7 +203,7 @@ function M.checkout_branch_or_commit(branch_or_commit)
 end
 
 function M.get_git_url_for_current_file(remote, line1, line2)
-    if M.can_open_current_file() == false then
+    if not M.can_open_current_file() then
         return nil
     end
 
@@ -225,12 +212,11 @@ function M.get_git_url_for_current_file(remote, line1, line2)
     local branch_or_commit = M.get_branch_or_commit(git_host)
     local git_path = M.get_git_file_path()
 
-    if branch_or_commit == nil then
-        cli.log_error("Couldn't find the current branch or commit!")
-        return nil
-    end
-    if git_host == nil then
+    if not git_host then
         cli.log_error("Couldn't determine git host!")
+        return nil
+    elseif not branch_or_commit then
+        cli.log_error("Couldn't find the current branch or commit!")
         return nil
     end
 
@@ -238,7 +224,7 @@ function M.get_git_url_for_current_file(remote, line1, line2)
 
     if line1 and line2 then
         permalink = permalink .. git_providers[git_host].generate_url_params(line1, line2)
-    elseif vim.fn.mode() ~= "n" or config.options.always_include_current_line == true then
+    elseif vim.fn.mode() ~= "n" or config.options.always_include_current_line then
         -- Current visual selection line range.
         local start_line, end_line = unpack(vim.fn.sort({ vim.fn.line("v"), vim.fn.line(".") }))
         permalink = permalink .. git_providers[git_host].generate_url_params(start_line, end_line)
@@ -255,7 +241,7 @@ function M.open_file_from_git_url(parsed_url)
     -- First, ensure we are in the same repo as the link
     local current_location = get_cwd()
 
-    if string.find(current_location, parsed_url.repo, 0, true) == nil then
+    if not string.find(current_location, parsed_url.repo, 0, true) then
         -- If we run into this issue, it's possible that the folder containing the repo and the
         -- repo name are different. So infer the repo name from the relative git path
         parsed_url.repo = M.get_git_base_directory()
@@ -277,8 +263,8 @@ function M.open_file_from_git_url(parsed_url)
         )
     end
 
-    if parsed_url.start_line ~= nil then
-        if nv_utils.is_valid_buffer_type() == true then
+    if parsed_url.start_line then
+        if nv_utils.is_valid_buffer_type() then
             -- If the buftype is normal, i.e. we're already in a file like buftype, we can highlight the lines
             -- normal
             nv_utils.open_file(absolute_file_path)

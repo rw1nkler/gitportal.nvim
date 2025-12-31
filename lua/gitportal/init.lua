@@ -16,8 +16,8 @@ function M.open_file_in_browser(options)
     local remote = options["remote"] or config.options.default_remote
     local git_url = git_utils.get_git_url_for_current_file(remote, options.line1, options.line2)
 
-    if git_url ~= nil then
-        if string.find(git_url, "http", 0, true) == nil then
+    if git_url then
+        if not string.find(git_url, "http", 0, true) then
             cli.log_error("Malformed link detected!")
         end
         cli.open_link_in_browser(git_url, config.options.browser_command)
@@ -31,9 +31,9 @@ function M.open_file_in_neovim(options)
     local remote = options["remote"] or config.options.default_remote
     local url = vim.fn.input("Git host link > ")
 
-    if url ~= nil then
+    if url then
         local parsed_url = url_utils.parse_githost_url(url, remote)
-        if parsed_url ~= nil then
+        if parsed_url then
             git_utils.open_file_from_git_url(parsed_url)
         end
     end
@@ -44,8 +44,8 @@ function M.copy_link_to_clipboard(options)
     local remote = options["remote"] or config.options.default_remote
     local git_url = git_utils.get_git_url_for_current_file(remote, options.line1, options.line2)
 
-    if git_url ~= nil then
-        if string.find(git_url, "http", 0, true) == nil then
+    if git_url then
+        if not string.find(git_url, "http", 0, true) then
             cli.log_error("Malformed link detected!")
         end
         vim.fn.setreg("+", git_url)

@@ -17,10 +17,7 @@ function M.run_command(command)
     -- unescaped characters
     -- Get the git remotes which we can use for the base github url (and maybe other hosts...?)
     local output = vim.fn.system(command)
-    if vim.v.shell_error ~= 0 then
-        return nil
-    end
-    return output
+    return vim.v.shell_error == 0 and output
 end
 
 function M.open_link_in_browser(link, browser_command)
