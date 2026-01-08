@@ -29,7 +29,8 @@ end
 function M.open_file_in_neovim(options)
     options = options or {}
     local remote = options["remote"] or config.options.default_remote
-    local url = vim.fn.input("Git host link > ")
+    local reg = vim.fn.getreg("+")
+    local url = options["url"] or (#reg > 0 and reg) or vim.fn.input("Git host link > ")
 
     if url then
         local parsed_url = url_utils.parse_githost_url(url, remote)
