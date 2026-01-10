@@ -80,7 +80,7 @@ If you wish to keep these defaults, no configuration is required. To customize t
 ## ꩜ Basic setup
 Here is a brief example of the available functions and how I have them set up in my personal config.
 
-**Note**: `setup()` is only required if you are going to use [autocommands](#commands) or override any of GitPortals defaults.
+**Note**: `setup()` is only required if you are going to override any of GitPortals defaults.
 
 ```lua
 local gitportal = require("gitportal")
@@ -93,16 +93,14 @@ gitportal.setup({
 
 -- Opens the current file in your browser at the correct branch/commit.
 -- When in visual mode, selected lines are included in the permalink.
-vim.keymap.set("n", "<leader>gp", gitportal.open_file_in_browser)
-vim.keymap.set("v", "<leader>gp", gitportal.open_file_in_browser)
+vim.keymap.set({"n", "v"}, "<leader>gp", gitportal.open_file_in_browser)
 
 -- Opens a Githost link directly in Neovim, optionally switching to the branch/commit.
 vim.keymap.set("n", "<leader>ig", gitportal.open_file_in_neovim)
 
 -- Generates and copies the permalink of your current file to your clipboard.
 -- When in visual mode, selected lines are included in the permalink.
-vim.keymap.set("n", "<leader>gc", gitportal.copy_link_to_clipboard)
-vim.keymap.set("v", "<leader>gc", gitportal.copy_link_to_clipboard)
+vim.keymap.set({"n", "v"}, "<leader>gc", gitportal.copy_link_to_clipboard)
 ```
 
 ### Advanced setup
