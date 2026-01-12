@@ -27,7 +27,7 @@ function TestGitHub:test_attributes()
     lu.assertEquals(provider.name, "github")
     lu.assertEquals(provider.ssh_str, "git@github.com")
     lu.assertEquals(provider.url, "https://github.com/")
-    lu.assertEquals(provider.always_use_commit_hash_in_url, false)
+    lu.assertEvalToFalse(provider.always_use_commit_hash_in_url)
 end
 
 function TestGitHub:test_remote_url_parsing()
