@@ -6,7 +6,7 @@ local commands = {
 
 vim.api.nvim_create_user_command("GitPortal", function(opts)
     local gitportal = require("gitportal")
-    local cmd = opts.fargs[1] or "browse_file"
+    local cmd = opts.fargs[1] or commands.browse_file
     if cmd == commands.browse_file then
         gitportal.open_file_in_browser({ line1 = opts.line1, line2 = opts.line2 })
     elseif cmd == commands.copy_link_to_clipboard then
