@@ -122,7 +122,7 @@ The following command takes several arguments.
 
 - `:GitPortal` -- Opens the current file in your browser at the correct branch/commit. If a range is selected, opens the link for the selected lines.
 - `:GitPortal browse_file` -- Same as above.
-- `:GitPortal open_link` -- Opens a githost link in neovim, switching to the branch/commit depending on options.
+- `:GitPortal open_link {url}` -- Opens a githost link in neovim, switching to the branch/commit depending on options. Falls back to the system clipboard if no URL is given.
 - `:GitPortal copy_link_to_clipboard` -- Generates a permalink to the current file and copies it to your system clipboard. If a range is selected, copies the link for the selected lines.
 
 ## ꩜ Supported git providers

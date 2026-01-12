@@ -1,31 +1,30 @@
 local commands = {
-    browse_file = function(line1, line2)
-        require("gitportal").open_file_in_browser({ line1 = line1, line2 = line2 })
-    end,
-    open_link = function()
-        require("gitportal").open_file_in_neovim()
-    end,
-    copy_link_to_clipboard = function(line1, line2)
-        require("gitportal").copy_link_to_clipboard({ line1 = line1, line2 = line2 })
-    end,
+    browse_file = "browse_file",
+    copy_link_to_clipboard = "copy_link_to_clipboard",
+    open_link = "open_link",
 }
 
-vim.api.nvim_create_user_command("GitPortal", function(ev)
-    local cmd = commands[ev.fargs[1] or "browse_file"]
-    if cmd then
-        if ev.range == 2 and cmd ~= commands.open_link then
-            cmd(ev.line1, ev.line2)
-        else
-            cmd()
-        end
-        return
+vim.api.nvim_create_user_command("GitPortal", function(opts)
+    local gitportal = require("gitportal")
+    local cmd = opts.fargs[1] or "browse_file"
+    if cmd == commands.browse_file then
+        gitportal.open_file_in_browser({ line1 = opts.line1, line2 = opts.line2 })
+    elseif cmd == commands.copy_link_to_clipboard then
+        gitportal.copy_link_to_clipboard({ line1 = opts.line1, line2 = opts.line2 })
+    elseif cmd == commands.open_link then
+        gitportal.open_file_in_neovim({ url = opts.fargs[2] })
     end
-
-    require("gitportal.cli").log_error("unknown command")
 end, {
-    nargs = "?",
-    complete = function()
-        return vim.tbl_keys(commands)
-    end,
+    desc = "GitPortal command interface",
+    nargs = "*",
     range = true,
+    complete = function(arglead, cmdline, curcol)
+        return cmdline:match("GitPortal%s+%S*$")
+            and (curcol >= #cmdline)
+            and vim.iter(vim.tbl_values(commands))
+                :filter(function(cmd)
+                    return cmd:match("^" .. arglead)
+                end)
+                :totable()
+    end,
 })
