@@ -26,7 +26,7 @@ function TestForgejo:test_attributes()
     lu.assertEquals(provider.name, "forgejo")
     lu.assertEquals(provider.ssh_str, nil)
     lu.assertEquals(provider.url, nil)
-    lu.assertEquals(provider.always_use_commit_hash_in_url, false)
+    lu.assertEvalToFalse(provider.always_use_commit_hash_in_url)
 end
 
 function TestForgejo:test_single_line_parsing()

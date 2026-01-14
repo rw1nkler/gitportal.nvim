@@ -27,7 +27,7 @@ function TestGitLab:test_attributes()
     lu.assertEquals(provider.name, "gitlab")
     lu.assertEquals(provider.ssh_str, "git@gitlab.com")
     lu.assertEquals(provider.url, "https://gitlab.com/")
-    lu.assertEquals(provider.always_use_commit_hash_in_url, false)
+    lu.assertEvalToFalse(provider.always_use_commit_hash_in_url)
 end
 
 function TestGitLab:test_remote_url_parsing()
