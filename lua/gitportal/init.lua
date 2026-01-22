@@ -24,7 +24,13 @@ end
 function M.open_file_in_browser(opts)
     local url = get_git_url(opts)
     if url then
-        cli.open_link_in_browser(url, config.options.browser_command)
+        local cmd = config.options.browser_command
+        cmd = type(cmd) == "string" and { cmd } or cmd
+
+        local obj, err = pcall(vim.ui.open, url, { cmd = cmd })
+        if not obj then
+            cli.log_error("Error attempting to open link: " .. err)
+        end
     end
 end
 

@@ -20,17 +20,4 @@ function M.run_command(command)
     return vim.v.shell_error == 0 and output
 end
 
-function M.open_link_in_browser(link, browser_command)
-    -- Check for the platform and open the link using the appropriate command
-    if browser_command then
-        local result = vim.system({ browser_command, link }):wait()
-
-        if result.code ~= 0 then
-            M.log_error("Error attempting to open link: " .. result.stderr)
-        end
-    else
-        vim.ui.open(link)
-    end
-end
-
 return M
