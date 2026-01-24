@@ -30,7 +30,7 @@ function M.get_provider_info_from_map(remote_url)
     if config.options.git_provider_map ~= nil then
         for url, contents in pairs(config.options.git_provider_map) do
             if string.find(remote_url, url, 0, true) then
-                return contents
+                return url, contents
             end
         end
     end
@@ -45,7 +45,7 @@ function M.determine_git_host(remote)
 
     -- See if the user has specified the provider for this repository
     if config.options.git_provider_map then
-        provider = M.get_provider_info_from_map(remote_url)
+        local _, provider = M.get_provider_info_from_map(remote_url)
         if type(provider) == "string" then
             return provider
         elseif type(provider) == "table" then
@@ -151,9 +151,9 @@ function M.get_base_git_host_url(remote)
     local remote_url = M.get_remote_url(remote)
 
     if config.options.git_provider_map then
-        local provider_info = M.get_provider_info_from_map(remote_url)
+        local matching_url, provider_info = M.get_provider_info_from_map(remote_url)
         if provider_info and type(provider_info) == "table" then
-            base_git_host_url = provider_info.base_url
+            base_git_host_url = M.parse_remote_url(provider_info.base_url .. vim.split(remote_url, matching_url))
         end
     end
 

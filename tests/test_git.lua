@@ -190,16 +190,17 @@ function TestGit:test_get_provider_info_from_map()
 
     -- remote url does not match any items in the map
     remote_url = "www.random.net"
-    provider_info = git.get_provider_info_from_map(remote_url)
+    -- TODO: Reimplement in plenary so we can actually test this
+    _, provider_info = git.get_provider_info_from_map(remote_url)
     lu.assertEquals(provider_info, nil)
 
     remote_url = "https://www.coolcompany.com/gitportal/test.git"
-    provider_info = git.get_provider_info_from_map(remote_url)
+    _, provider_info = git.get_provider_info_from_map(remote_url)
     lu.assertEquals(provider_info.provider, "github")
     lu.assertEquals(provider_info.base_url, nil)
 
     remote_url = "https://merp.com/gitportal/gitlab-test.git"
-    provider_info = git.get_provider_info_from_map(remote_url)
+    _, provider_info = git.get_provider_info_from_map(remote_url)
     lu.assertEquals(provider_info.provider, "merp")
     lu.assertEquals(provider_info.base_url, "https://merp.com")
 end
