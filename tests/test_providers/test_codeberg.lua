@@ -28,7 +28,7 @@ function TestCodeberg:test_attributes()
     lu.assertEquals(provider.name, "codeberg")
     lu.assertEquals(provider.ssh_str, "git@codeberg.org")
     lu.assertEquals(provider.url, "https://codeberg.org/")
-    lu.assertEquals(provider.always_use_commit_hash_in_url, false)
+    lu.assertEvalToFalse(provider.always_use_commit_hash_in_url)
 end
 
 function TestCodeberg:test_remote_url_parsing()

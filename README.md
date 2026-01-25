@@ -23,7 +23,7 @@
 - `GitPortal` lets you open your current file in your browser, including any selected lines in the permalink.
 
 #### A coworker shares a file with you 
-- `GitPortal` lets you open shareable permalinks from your favorite Git host directly in Neovim. It seamlessly switches to the correct branch or commit, opens the specified file, and highlights any lines included in the link.
+- `GitPortal` lets you open shareable permalinks from your favorite Git host directly in Neovim. It seamlessly switches to the correct branch or commit, opens the specified file, and visually selects any lines included in the link.
 
 Please note that the branch/commit must be available locally for it to switch automatically :-) 
 
@@ -80,7 +80,7 @@ If you wish to keep these defaults, no configuration is required. To customize t
 ## ꩜ Basic setup
 Here is a brief example of the available functions and how I have them set up in my personal config.
 
-**Note**: `setup()` is only required if you are going to use [autocommands](#commands) or override any of GitPortals defaults.
+**Note**: `setup()` is only required if you are going to override any of GitPortals defaults.
 
 ```lua
 local gitportal = require("gitportal")
@@ -93,16 +93,14 @@ gitportal.setup({
 
 -- Opens the current file in your browser at the correct branch/commit.
 -- When in visual mode, selected lines are included in the permalink.
-vim.keymap.set("n", "<leader>gp", gitportal.open_file_in_browser)
-vim.keymap.set("v", "<leader>gp", gitportal.open_file_in_browser)
+vim.keymap.set({"n", "v"}, "<leader>gp", gitportal.open_file_in_browser)
 
 -- Opens a Githost link directly in Neovim, optionally switching to the branch/commit.
 vim.keymap.set("n", "<leader>ig", gitportal.open_file_in_neovim)
 
 -- Generates and copies the permalink of your current file to your clipboard.
 -- When in visual mode, selected lines are included in the permalink.
-vim.keymap.set("n", "<leader>gc", gitportal.copy_link_to_clipboard)
-vim.keymap.set("v", "<leader>gc", gitportal.copy_link_to_clipboard)
+vim.keymap.set({"n", "v"}, "<leader>gc", gitportal.copy_link_to_clipboard)
 ```
 
 ### Advanced setup
@@ -117,17 +115,15 @@ end)
 ## ꩜ Commands
 If you prefer to use commands over calling gitportals functions directly, you can use the following commands 
 
-**Note**: `setup()` is required to use autocommands!
-
-The following command is created upon setup that takes several arguments. 
+The following command takes several arguments. 
 ```lua
 :GitPortal [action] -- browse_file (default) | open_link | copy_link_to_clipboard
 ```
 
-- `:GitPortal` -- Opens the current file in your browser at the correct branch/commit.
+- `:GitPortal` -- Opens the current file in your browser at the correct branch/commit. If a range is selected, opens the link for the selected lines.
 - `:GitPortal browse_file` -- Same as above.
-- `:GitPortal open_link` -- Opens a githost link in neovim, switching to the branch/commit depending on options.
-- `:GitPortal copy_link_to_clipboard` -- Generates a permalink to the current file and copies it to your system clipboard.   
+- `:GitPortal open_link {url}` -- Opens a githost link in neovim, switching to the branch/commit depending on options. Falls back to the system clipboard if no URL is given.
+- `:GitPortal copy_link_to_clipboard` -- Generates a permalink to the current file and copies it to your system clipboard. If a range is selected, copies the link for the selected lines.
 
 ## ꩜ Supported git providers
 Git host                           | Supported          | Self host support 

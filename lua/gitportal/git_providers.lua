@@ -1,7 +1,7 @@
--- CONFIGURATION FOR ALL SUPPORT GIT PROVIDERS
+local M = {}
 
 -- TODO: Is this robust enough?
-local function standard_line_range_parser(url)
+local function parse_line_range(url)
     local start_line = url:match("#L(%d+)")
     if start_line then
         local end_line = url:match("#L%d+%-L?(%d+)$")
@@ -9,14 +9,18 @@ local function standard_line_range_parser(url)
     end
 end
 
--- ****
--- BITBUCKET
--- ****
-local bitbucket = {
-    assemble_permalink = function(remote_url, branch_or_commit, git_path)
-        remote_url = remote_url:gsub("https://.-bitbucket%.org", "https://bitbucket.org", 1)
-        return table.concat({ remote_url, "/src/", branch_or_commit.name, "/", git_path })
+M.bitbucket = {
+    name = "bitbucket",
+    url = "https://bitbucket.org/",
+    ssh_str = "git@bitbucket.org",
+    regex = "/.+/[^/]+/([^/]+)/src/(.+)",
+    always_use_commit_hash_in_url = true,
+
+    assemble_permalink = function(host_url, branch_or_commit, git_path)
+        host_url = host_url:gsub("https://.-bitbucket%.org", "https://bitbucket.org", 1)
+        return table.concat({ host_url, "/src/", branch_or_commit.name, "/", git_path })
     end,
+
     generate_url_params = function(start_line, end_line)
         if start_line == end_line then
             return "#lines-" .. start_line
@@ -24,7 +28,7 @@ local bitbucket = {
             return "#lines-" .. start_line .. ":" .. end_line
         end
     end,
-    name = "bitbucket",
+
     parse_line_range = function(url)
         local start_line = url:match("#lines%-(%d+)")
         if start_line then
@@ -32,20 +36,15 @@ local bitbucket = {
             return tonumber(start_line), tonumber(end_line or start_line)
         end
     end,
-    -- bitbuck URLs ALWAYS use current commit hash
-    always_use_commit_hash_in_url = true,
-    regex = "/.+/[^/]+/([^/]+)/src/(.+)",
-    ssh_str = "git@bitbucket.org",
-    url = "https://bitbucket.org/",
 }
 
--- ****
--- FORGEJO
--- ****
-local forgejo = {
-    assemble_permalink = function(remote_url, branch_or_commit, git_path)
+M.forgejo = {
+    name = "forgejo", -- completely self hosted
+    regex = "/.+/([^/]+)/src/%a+/(.+)",
+
+    assemble_permalink = function(host_url, branch_or_commit, git_path)
         return table.concat({
-            remote_url,
+            host_url,
             "/src/",
             branch_or_commit.type,
             "/",
@@ -54,6 +53,7 @@ local forgejo = {
             git_path,
         })
     end,
+
     generate_url_params = function(start_line, end_line)
         if start_line == end_line then
             return "#L" .. start_line
@@ -61,32 +61,30 @@ local forgejo = {
             return "#L" .. start_line .. "-L" .. end_line
         end
     end,
-    always_use_commit_hash_in_url = false,
-    name = "forgejo", -- completely self hosted
-    parse_line_range = standard_line_range_parser,
-    regex = "/.+/([^/]+)/src/%a+/(.+)",
-    ssh_str = nil,
-    url = nil,
+
+    parse_line_range = parse_line_range,
 }
 
-local codeberg = {
-    assemble_permalink = forgejo.assemble_permalink,
-    generate_url_params = forgejo.generate_url_params,
-    always_use_commit_hash_in_url = false,
+M.codeberg = {
     name = "codeberg", -- codeberg is hosting a forgejo instance
-    parse_line_range = forgejo.parse_line_range,
-    regex = forgejo.regex,
-    ssh_str = "git@codeberg.org",
     url = "https://codeberg.org/",
+    ssh_str = "git@codeberg.org",
+    regex = M.forgejo.regex,
+    assemble_permalink = M.forgejo.assemble_permalink,
+    generate_url_params = M.forgejo.generate_url_params,
+    parse_line_range = M.forgejo.parse_line_range,
 }
 
--- ****
--- GITHUB
--- ****
-local github = {
-    assemble_permalink = function(remote_url, branch_or_commit, git_path)
-        return table.concat({ remote_url, "/blob/", branch_or_commit.name, "/", git_path })
+M.github = {
+    name = "github",
+    url = "https://github.com/",
+    ssh_str = "git@github.com",
+    regex = "/.+/[^/]+/([^/]+)/blob/(.+)",
+
+    assemble_permalink = function(host_url, branch_or_commit, git_path)
+        return table.concat({ host_url, "/blob/", branch_or_commit.name, "/", git_path })
     end,
+
     generate_url_params = function(start_line, end_line)
         if start_line == end_line then
             return "#L" .. start_line
@@ -94,21 +92,20 @@ local github = {
             return "#L" .. start_line .. "-L" .. end_line
         end
     end,
-    always_use_commit_hash_in_url = false,
-    name = "github",
-    parse_line_range = standard_line_range_parser,
-    regex = "/.+/[^/]+/([^/]+)/blob/(.+)",
-    ssh_str = "git@github.com",
-    url = "https://github.com/",
+
+    parse_line_range = parse_line_range,
 }
 
--- ****
--- GITLAB
--- ****
-local gitlab = {
-    assemble_permalink = function(remote_url, branch_or_commit, git_path)
-        return table.concat({ remote_url, "/-/blob/", branch_or_commit.name, "/", git_path })
+M.gitlab = {
+    name = "gitlab",
+    url = "https://gitlab.com/",
+    ssh_str = "git@gitlab.com",
+    regex = "/.+/([^/]+)/%-/blob/(.+)",
+
+    assemble_permalink = function(host_url, branch_or_commit, git_path)
+        return table.concat({ host_url, "/-/blob/", branch_or_commit.name, "/", git_path })
     end,
+
     generate_url_params = function(start_line, end_line)
         if start_line == end_line then
             return "#L" .. start_line
@@ -116,69 +113,45 @@ local gitlab = {
             return "#L" .. start_line .. "-" .. end_line
         end
     end,
-    parse_line_range = standard_line_range_parser,
-    always_use_commit_hash_in_url = false,
-    name = "gitlab",
-    regex = "/.+/([^/]+)/%-/blob/(.+)",
-    ssh_str = "git@gitlab.com",
-    url = "https://gitlab.com/",
+
+    parse_line_range = parse_line_range,
 }
 
--- ****
--- ONEDEV
--- ****
-local onedev = {
-    assemble_permalink = function(remote_url, branch_or_commit, git_path)
-        return table.concat({
-            remote_url,
-            "/~files/",
-            branch_or_commit.name,
-            "/",
-            git_path,
-        })
+M.onedev = {
+    name = "onedev", -- completely self hosted
+    regex = "/.+/([^/]+)/~files/(.+)",
+
+    assemble_permalink = function(host_url, branch_or_commit, git_path)
+        return table.concat({ host_url, "/~files/", branch_or_commit.name, "/", git_path })
     end,
+
     generate_url_params = function(start_line, end_line)
         return "?position=source-" .. start_line .. ".1-" .. end_line + 1 .. ".1"
     end,
-    name = "onedev", -- completely self hosted
+
     parse_line_range = function(url)
         local first_line, second_line = url:match("position=source%-(%d+)%.%d+%-(%d+)%.")
         if first_line and second_line then
             return tonumber(first_line), tonumber(second_line)
         end
     end,
-    always_use_commit_hash_in_url = false,
-    regex = "/.+/([^/]+)/~files/(.+)",
-    ssh_str = nil,
-    url = nil,
 }
 
--- ****
--- SOURCEHUT
--- ****
-local sourcehut = {
-    assemble_permalink = function(remote_url, branch_or_commit, git_path)
-        return table.concat({ remote_url, "/tree/", branch_or_commit.name, "/item/", git_path })
+M.sourcehut = {
+    name = "sr.ht",
+    url = "https://git.sr.ht/",
+    ssh_str = "git@git.sr.ht",
+    regex = "/.+/([^/]+)/tree/(.+)",
+
+    assemble_permalink = function(host_url, branch_or_commit, git_path)
+        return table.concat({ host_url, "/tree/", branch_or_commit.name, "/item/", git_path })
     end,
+
     generate_url_params = function(start_line, _end_line)
         return "#L" .. start_line
     end,
-    parse_line_range = standard_line_range_parser,
-    always_use_commit_hash_in_url = false,
-    name = "sr.ht",
-    regex = "/.+/([^/]+)/tree/(.+)",
-    ssh_str = "git@git.sr.ht",
-    url = "https://git.sr.ht/",
+
+    parse_line_range = parse_line_range,
 }
 
-local GIT_PROVIDERS = {
-    bitbucket = bitbucket,
-    codeberg = codeberg,
-    forgejo = forgejo,
-    github = github,
-    gitlab = gitlab,
-    onedev = onedev,
-    sourcehut = sourcehut,
-}
-
-return GIT_PROVIDERS
+return M
