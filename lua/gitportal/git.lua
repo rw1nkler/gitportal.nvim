@@ -153,7 +153,7 @@ function M.get_base_git_host_url(remote)
     if config.options.git_provider_map then
         local matching_url, provider_info = M.get_provider_info_from_map(remote_url)
         if provider_info and type(provider_info) == "table" then
-            base_git_host_url = M.parse_remote_url(provider_info.base_url .. vim.split(remote_url, matching_url))
+            base_git_host_url = M.parse_remote_url(provider_info.base_url .. vim.split(remote_url, matching_url)[1])
         end
     end
 
