@@ -13,7 +13,7 @@ local function assert_parsed_url(url, expected)
     assert.equals(result.file_path, expected.file_path)
 end
 
-describe("Git url parsing", function()
+describe("Git host URL parsing", function()
     local remote_url
 
     local mock_git_helper = mock(git_helper)
