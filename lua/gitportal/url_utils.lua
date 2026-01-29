@@ -17,8 +17,7 @@ local function parse_url_remainder(remainder, githost)
     for i = 1, #url_parts do
         -- Test branch incrementally
         branch_or_commit = branch_or_commit .. (i > 1 and "/" or "") .. url_parts[i]
-        local branch_exists = git_utils.branch_or_commit_exists(branch_or_commit)
-        if branch_exists and branch_exists ~= "" then
+        if git_utils.branch_or_commit_exists(branch_or_commit) then
             -- Remaining parts are the file path
             path = table.concat(url_parts, "/", i + 1)
             break

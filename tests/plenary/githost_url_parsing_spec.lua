@@ -20,9 +20,8 @@ describe("Git host URL parsing", function()
 
     -- TODO: Can we maybe mock this in chunks only where relevant?
     mock_git_helper.branch_or_commit_exists = function(param)
-        if
-            -- Hard coded branch values
-            param == "main"
+        -- Hard coded branch values
+        return param == "main"
             or param == "master"
             or param == "githost/gitlab"
             or param == "feature/mfError"
@@ -30,12 +29,6 @@ describe("Git host URL parsing", function()
             or param == "376596caaa683e6f607c45d6fe1b6834070c517a"
             or param == "7e14d7545918b9167dd65bea8da454d2e389df5b"
             or param == "3130016177a84bf5e0f36c7c70ad434dca121d4b"
-        then
-            return "asdfjkl;asdfjkl;" -- We just check if the return is truthy
-        end
-
-        -- This is the "falsey" return value
-        return ""
     end
 
     mock_git_helper.get_remote_url = function()

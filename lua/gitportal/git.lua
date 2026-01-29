@@ -66,7 +66,8 @@ function M.determine_git_host(remote)
 end
 
 function M.branch_or_commit_exists(branch_or_commit)
-    return cli.run_command("git show-ref --heads " .. branch_or_commit)
+    local res = cli.run_command("git show-ref --heads " .. branch_or_commit)
+    return res and res ~= ""
 end
 
 function M.is_commit_hash(branch_or_commit)
