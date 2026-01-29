@@ -29,7 +29,7 @@ end
 function M.get_provider_info_from_map(remote_url)
     if config.options.git_provider_map ~= nil then
         for url, contents in pairs(config.options.git_provider_map) do
-            if string.find(remote_url, url, 0, true) then
+            if remote_url:find(url, 1, true) then
                 return url, contents
             end
         end
@@ -56,7 +56,7 @@ function M.determine_git_host(remote)
     -- No match was found in provider_map. So try to derive the git provider from
     -- the remote URL
     for host, host_info in pairs(git_providers) do
-        if string.find(remote_url, host_info.name, 0, true) then
+        if remote_url:find(host_info.name, 1, true) then
             return host
         end
     end
@@ -70,7 +70,7 @@ function M.branch_or_commit_exists(branch_or_commit)
 end
 
 function M.is_commit_hash(branch_or_commit)
-    return branch_or_commit:match("^" .. string.rep("%x", 40) .. "$")
+    return branch_or_commit:match("^" .. ("%x"):rep(40) .. "$")
 end
 
 function M.get_git_file_path()
@@ -129,11 +129,11 @@ function M.clean_remote_url(remote_url)
     end
 
     -- Trim/replace common ssh sections with https
-    if string.find(remote_url, "git@ssh", 0, true) then
+    if remote_url:match("git@ssh") then
         remote_url = remote_url:gsub("git@ssh%.", "https://")
-    elseif string.find(remote_url, "ssh://git@", 0, true) then
+    elseif remote_url:match("ssh://git@") then
         remote_url = remote_url:gsub("ssh://git@", "https://")
-    elseif string.find(remote_url, "ssh://", 0, true) then
+    elseif remote_url:match("ssh://") then
         remote_url = remote_url:gsub("ssh://", "https://")
     else
         -- Otherwise, just convert the ssh to a URL like normal
@@ -245,7 +245,7 @@ function M.open_file_from_git_url(parsed_url)
     -- First, ensure we are in the same repo as the link
     local current_location = get_cwd()
 
-    if not string.find(current_location, parsed_url.repo, 0, true) then
+    if not current_location:find(parsed_url.repo, 1, true) then
         -- If we run into this issue, it's possible that the folder containing the repo and the
         -- repo name are different. So infer the repo name from the relative git path
         parsed_url.repo = M.get_git_base_directory()

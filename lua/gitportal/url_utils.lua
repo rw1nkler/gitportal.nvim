@@ -29,13 +29,13 @@ local function parse_url_remainder(remainder, githost)
         end
     end
 
-    -- Trim any of the end url stuff off of out file path
-    local cleaned_file_path = file_path:match("([^\n%?#]+)")
+    -- Trim query or fragment from the end.
+    file_path = file_path:match("[^?#]+")
     if githost == "sourcehut" then
-        cleaned_file_path = string.gsub(cleaned_file_path, "^item/", "")
+        file_path = file_path:gsub("^item/", "")
     end
 
-    return branch_or_commit, cleaned_file_path
+    return branch_or_commit, file_path
 end
 
 local function parse_git_provider_url(url, githost)
@@ -47,14 +47,12 @@ end
 
 function M.parse_githost_url(url, remote)
     local githost = git_utils.determine_git_host(remote)
-
     local repo, branch_or_commit, file_path = parse_git_provider_url(url, githost)
-    local start_line, end_line = git_providers[githost].parse_line_range(url)
-
     if not repo or not branch_or_commit or not file_path then
         cli.log_error("Could not successfully parse githost url!")
         return nil
     end
+    local start_line, end_line = git_providers[githost].parse_line_range(url)
 
     return {
         repo = repo,

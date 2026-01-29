@@ -45,9 +45,8 @@ end
 function M.open_file_in_neovim(opts)
     opts = opts or {}
     local remote = opts.remote or config.options.default_remote
-    local reg = vim.fn.getreg("+")
-    local url = opts.url or (#reg > 0 and reg) or vim.fn.input("Git host link > ")
-
+    local clipboard = vim.fn.getreg("+")
+    local url = opts.url or (#clipboard > 0 and clipboard) or vim.fn.input("Git host link > ")
     if url then
         local parsed_url = url_utils.parse_githost_url(url, remote)
         if parsed_url then
