@@ -9,10 +9,6 @@ function M.is_valid_buffer_type()
     return buftype ~= "nofile"
 end
 
-function M.open_file(file_name)
-    vim.cmd("edit " .. file_name)
-end
-
 function M.select_line_range(start_line, end_line)
     vim.api.nvim_win_set_cursor(0, { end_line, 0 })
     vim.cmd("normal! V")
