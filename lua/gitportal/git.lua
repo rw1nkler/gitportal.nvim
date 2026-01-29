@@ -257,10 +257,10 @@ function M.open_file_from_git_url(parsed_url)
     -- Find the position of the repo_name in the path
     local start_pos, end_pos = string.find(current_location, parsed_url.repo, 0, true)
 
-    local absolute_file_path
+    local abs_path
     if start_pos then
         -- Slice the string to include everything up to and including the repo_name
-        absolute_file_path = current_location:sub(1, end_pos) .. "/" .. parsed_url.file_path
+        abs_path = current_location:sub(1, end_pos) .. "/" .. parsed_url.path
     else
         cli.log_error(
             "Failed to determine file path. Current location: " .. current_location .. " Repo: " .. parsed_url.repo
@@ -271,16 +271,16 @@ function M.open_file_from_git_url(parsed_url)
         if nv_utils.is_valid_buffer_type() then
             -- If the buftype is normal, i.e. we're already in a file like buftype, we can highlight the lines
             -- normal
-            vim.cmd.edit(absolute_file_path)
+            vim.cmd.edit(abs_path)
             nv_utils.select_line_range(parsed_url.start_line, parsed_url.end_line)
         else
             -- If our buftype is nofile, i.e. nvimtree, set an autocmd to wait for our buffer to change before
             -- line highlighting
             nv_utils.select_line_range_for_new_buffer(parsed_url.start_line, parsed_url.end_line)
-            vim.cmd.edit(absolute_file_path)
+            vim.cmd.edit(abs_path)
         end
     else
-        vim.cmd.edit(absolute_file_path)
+        vim.cmd.edit(abs_path)
     end
 end
 

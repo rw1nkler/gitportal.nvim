@@ -10,7 +10,7 @@ local function assert_parsed_url(url, expected)
 
     assert.equals(result.repo, expected.repo)
     assert.equals(result.branch_or_commit, expected.branch_or_commit)
-    assert.equals(result.file_path, expected.file_path)
+    assert.equals(result.path, expected.path)
 end
 
 describe("Git host URL parsing", function()
@@ -52,7 +52,7 @@ describe("Git host URL parsing", function()
         local expected_result = {
             repo = "gitportal.nvim",
             branch_or_commit = "main",
-            file_path = "lua/gitportal/cli.lua",
+            path = "lua/gitportal/cli.lua",
         }
         assert_parsed_url(url, expected_result)
     end)
@@ -64,7 +64,7 @@ describe("Git host URL parsing", function()
         local expected_result = {
             repo = "gitportal.nvim",
             branch_or_commit = "376596caaa683e6f607c45d6fe1b6834070c517a",
-            file_path = "lua/gitportal/cli.lua",
+            path = "lua/gitportal/cli.lua",
         }
         assert_parsed_url(url, expected_result)
     end)
@@ -76,7 +76,7 @@ describe("Git host URL parsing", function()
         local expected_result = {
             repo = "gitportal.nvim",
             branch_or_commit = "githost/gitlab",
-            file_path = "tests/run_tests.lua",
+            path = "tests/run_tests.lua",
         }
         assert_parsed_url(url, expected_result)
     end)
@@ -91,7 +91,7 @@ describe("Git host URL parsing", function()
         local expected_result = {
             repo = "gitlab-test",
             branch_or_commit = "master",
-            file_path = "public/index.html",
+            path = "public/index.html",
         }
         assert_parsed_url(url, expected_result)
     end)
@@ -103,7 +103,7 @@ describe("Git host URL parsing", function()
         local expected_result = {
             repo = "gitlab-test",
             branch_or_commit = "7e14d7545918b9167dd65bea8da454d2e389df5b",
-            file_path = "public/index.html",
+            path = "public/index.html",
         }
         assert_parsed_url(url, expected_result)
     end)
@@ -114,7 +114,7 @@ describe("Git host URL parsing", function()
         local expected_result = {
             repo = "gitlab-test",
             branch_or_commit = "master",
-            file_path = "public/index.html",
+            path = "public/index.html",
         }
         assert_parsed_url(url, expected_result)
     end)
@@ -126,7 +126,7 @@ describe("Git host URL parsing", function()
         local expected_result = {
             repo = "app-shell",
             branch_or_commit = "feature/mfError",
-            file_path = "src/hooks/useSessionTimer.js",
+            path = "src/hooks/useSessionTimer.js",
         }
         assert_parsed_url(url, expected_result)
     end)
@@ -138,7 +138,7 @@ describe("Git host URL parsing", function()
         local expected_result = {
             repo = "REPO",
             branch_or_commit = "master",
-            file_path = "public/index.html",
+            path = "public/index.html",
         }
         assert_parsed_url(url, expected_result)
     end)
@@ -150,7 +150,7 @@ describe("Git host URL parsing", function()
         local expected_result = {
             repo = "REPO",
             branch_or_commit = "master",
-            file_path = "public/index.html",
+            path = "public/index.html",
         }
         assert_parsed_url(url, expected_result)
     end)
@@ -166,7 +166,7 @@ describe("Git host URL parsing", function()
         local expected_result = {
             repo = "advanced-app",
             branch_or_commit = "main",
-            file_path = "components/test.py",
+            path = "components/test.py",
         }
         assert_parsed_url(url, expected_result)
     end)
@@ -178,7 +178,7 @@ describe("Git host URL parsing", function()
         local expected_result = {
             repo = "advanced-app",
             branch_or_commit = "main",
-            file_path = "components/test.py",
+            path = "components/test.py",
         }
         assert_parsed_url(url, expected_result)
     end)
@@ -195,7 +195,7 @@ describe("Git host URL parsing", function()
         local expected_result = {
             repo = "advanced-app",
             branch_or_commit = "3130016177a84bf5e0f36c7c70ad434dca121d4b",
-            file_path = "components/main.jsx",
+            path = "components/main.jsx",
         }
         assert_parsed_url(url, expected_result)
     end)
@@ -208,7 +208,7 @@ describe("Git host URL parsing", function()
         local expected_result = {
             repo = "advanced-app",
             branch_or_commit = "3130016177a84bf5e0f36c7c70ad434dca129999",
-            file_path = "components/main.jsx",
+            path = "components/main.jsx",
         }
         assert_parsed_url(url, expected_result)
     end)
@@ -221,7 +221,7 @@ describe("Git host URL parsing", function()
         local expected_result = {
             repo = "advanced-app",
             branch_or_commit = "3130016177a84bf5e0f36c7c70ad434dca121d4b",
-            file_path = "components/main.jsx",
+            path = "components/main.jsx",
         }
         assert_parsed_url(url, expected_result)
     end)
@@ -238,7 +238,7 @@ describe("Git host URL parsing", function()
         local expected_result = {
             repo = "advanced-app",
             branch_or_commit = "3130016177a84bf5e0f36c7c70ad434dca121d4b",
-            file_path = "components/main.jsx",
+            path = "components/main.jsx",
         }
         assert_parsed_url(url, expected_result)
     end)
@@ -250,7 +250,7 @@ describe("Git host URL parsing", function()
         local expected_result = {
             repo = "gitportal",
             branch_or_commit = "3aab4c7d747b58bcb14abd7b408a7b8636ebec83",
-            file_path = "components/test.jsx",
+            path = "components/test.jsx",
         }
         assert_parsed_url(url, expected_result)
     end)
@@ -261,7 +261,7 @@ describe("Git host URL parsing", function()
         local expected_result = {
             repo = "gitportal",
             branch_or_commit = "main",
-            file_path = "components/test.jsx",
+            path = "components/test.jsx",
         }
         assert_parsed_url(url, expected_result)
     end)
