@@ -254,19 +254,19 @@ function M.open_file_from_git_url(parsed_url)
 
     M.checkout_branch_or_commit(parsed_url.branch_or_commit)
 
-    -- Now we must craft an absolute path for the file we want to open, because we don't know where it is relative to us.
-    -- Find the position of the repo_name in the path
-    local start_pos, end_pos = string.find(current_location, parsed_url.repo, 0, true)
+    -- Now we must craft an absolute path for the file we want to open,
+    -- because we don't know where it is relative to us.
 
-    local abs_path
-    if start_pos then
-        -- Slice the string to include everything up to and including the repo_name
-        abs_path = current_location:sub(1, end_pos) .. "/" .. parsed_url.path
-    else
+    -- Find the position of the repo_name in the path
+    local start_pos, end_pos = current_location:find(parsed_url.repo, 1, true)
+    if not start_pos then
         cli.log_error(
             "Failed to determine file path. Current location: " .. current_location .. " Repo: " .. parsed_url.repo
         )
+        return
     end
+    -- Slice the string to include everything up to and including the repo_name
+    local abs_path = current_location:sub(1, end_pos) .. "/" .. parsed_url.path
 
     if parsed_url.start_line then
         if nv_utils.is_valid_buffer_type() then
