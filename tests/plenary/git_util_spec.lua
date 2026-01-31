@@ -146,15 +146,23 @@ describe("Git util tests", function()
 
     it("Gets provider info from map", function()
         config.options.git_provider_map = {
-            ["https://www.coolcompany.com"] = { provider = "github", base_url = nil },
-            ["https://merp.com/gitportal/gitlab-test.git"] = { provider = "merp", base_url = "https://merp.com" },
+            ["https://www.coolcompany.com"] = {
+                provider = "github",
+                base_url = nil,
+            },
+            ["https://merp.com/gitportal/gitlab-test.git"] = {
+                provider = "merp",
+                base_url = "https://merp.com",
+            },
+            ["subdomain.domain.com:00000"] = {
+                provider = "gitlab",
+                base_url = "https:/subdomain.domain.com",
+            },
         }
-        local remote_url
-        local provider_info
 
         -- remote url does not match any items in the map
-        remote_url = "www.random.net"
-        matching_url, provider_info = git_helper.get_provider_info_from_map(remote_url)
+        local remote_url = "www.random.net"
+        local matching_url, provider_info = git_helper.get_provider_info_from_map(remote_url)
 
         assert.equals(nil, matching_url)
         assert.equals(nil, provider_info)
@@ -172,6 +180,13 @@ describe("Git util tests", function()
         assert.equals("https://merp.com/gitportal/gitlab-test.git", matching_url)
         assert.equals("merp", provider_info.provider)
         assert.equals("https://merp.com", provider_info.base_url)
+
+        remote_url = "ssh://git@subdomain.domain.com:00000/GROUP/PROJECT.git"
+        matching_url, provider_info = git_helper.get_provider_info_from_map(remote_url)
+
+        assert.equals("subdomain.domain.com:00000", matching_url)
+        assert.equals("gitlab", provider_info.provider)
+        assert.equals("https:/subdomain.domain.com", provider_info.base_url)
     end)
 
     it("Parses remote URL", function()
@@ -199,7 +214,7 @@ describe("Git util tests", function()
         }
 
         for _, scenario in ipairs(scenario_map) do
-            assert.equals(scenario.result, git_helper.parse_remote_url(scenario.remote_url))
+            assert.equals(scenario.result, git_helper.clean_remote_url(scenario.remote_url))
 
             current_git_host = scenario.remote_url
             -- test the base git host url here too!
@@ -210,6 +225,10 @@ describe("Git util tests", function()
     it("Gets base git host url from provider map", function()
         config.options.git_provider_map = {
             ["https://www.coolcompany.com"] = { provider = "github", base_url = "random.org" },
+            ["subdomain.domain.com:00000"] = {
+                provider = "gitlab",
+                base_url = "https://subdomain.domain.com",
+            },
         }
 
         current_git_host = "https://www.coolcompany.com"
@@ -217,6 +236,9 @@ describe("Git util tests", function()
 
         current_git_host = "git@gitlab.com:gitportal/gitlab-test.git"
         assert.equals("https://gitlab.com/gitportal/gitlab-test", git_helper.get_base_git_host_url())
+
+        current_git_host = "ssh://git@subdomain.domain.com:00000/GROUP/PROJECT.git"
+        assert.equals("https://subdomain.domain.com/GROUP/PROJECT", git_helper.get_base_git_host_url())
     end)
 
     mock.revert(mock_git_helper)

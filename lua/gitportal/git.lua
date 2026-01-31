@@ -115,13 +115,12 @@ function M.get_branch_or_commit(git_host)
     end
 end
 
-function M.parse_remote_url(remote_url)
+function M.clean_remote_url(remote_url)
     -- remove any trailing spaces or line breaks from the end of the line
     remote_url = remote_url:gsub("%s+$", "")
     -- Trim any appending .git from the url, including new line
     remote_url = remote_url:gsub("%.git$", "")
 
-    local temp_url = remote_url
     -- For any of the non-self-hosted git hosts, trim here
     for _, host_info in pairs(git_providers) do
         if host_info.ssh_str and host_info.url then
@@ -129,19 +128,19 @@ function M.parse_remote_url(remote_url)
         end
     end
 
-    -- We didn't find a match in the traditional githosts, let's parse self hosted urls here!
-    if temp_url == remote_url then
-        -- use case 1, self hosted ssh url begins with git@ssh
-        if string.find(remote_url, "git@ssh", 0, true) then
-            remote_url = remote_url:gsub("git@ssh%.", "https://")
-        elseif string.find(remote_url, "ssh://", 0, true) then
-            remote_url = remote_url:gsub("ssh://", "https://")
-        else
-            -- Otherwise, just convert the ssh to a URL like normal
-            remote_url = remote_url:gsub("git@", "https://")
-        end
-        remote_url = remote_url:gsub("%.com:", ".com/")
+    -- Trim/replace common ssh sections with https
+    if string.find(remote_url, "git@ssh", 0, true) then
+        remote_url = remote_url:gsub("git@ssh%.", "https://")
+    elseif string.find(remote_url, "ssh://git@", 0, true) then
+        remote_url = remote_url:gsub("ssh://git@", "https://")
+    elseif string.find(remote_url, "ssh://", 0, true) then
+        remote_url = remote_url:gsub("ssh://", "https://")
+    else
+        -- Otherwise, just convert the ssh to a URL like normal
+        remote_url = remote_url:gsub("git@", "https://")
     end
+
+    remote_url = remote_url:gsub("%.com:", ".com/")
 
     return remote_url
 end
@@ -152,8 +151,16 @@ function M.get_base_git_host_url(remote)
 
     if config.options.git_provider_map then
         local matching_url, provider_info = M.get_provider_info_from_map(remote_url)
+
         if provider_info and type(provider_info) == "table" then
-            base_git_host_url = M.parse_remote_url(provider_info.base_url .. vim.split(remote_url, matching_url)[1])
+            local split_url = vim.split(remote_url, matching_url)
+            base_git_host_url = provider_info.base_url
+
+            for i = 1, #split_url do
+                if i == 2 then
+                    base_git_host_url = base_git_host_url .. M.clean_remote_url(split_url[i])
+                end
+            end
         end
     end
 
@@ -162,7 +169,7 @@ function M.get_base_git_host_url(remote)
     end
 
     if remote_url then
-        base_git_host_url = M.parse_remote_url(remote_url)
+        base_git_host_url = M.clean_remote_url(remote_url)
     else
         cli.log_error("Failed to find remote url")
     end

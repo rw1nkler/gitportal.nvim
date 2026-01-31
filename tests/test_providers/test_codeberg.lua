@@ -31,8 +31,8 @@ function TestCodeberg:test_attributes()
     lu.assertEvalToFalse(provider.always_use_commit_hash_in_url)
 end
 
-function TestCodeberg:test_remote_url_parsing()
-    lu.assertEquals(git_utils.parse_remote_url(provider.ssh_str), "https://codeberg.org")
+function TestCodeberg:test_remote_url_cleaning()
+    lu.assertEquals(git_utils.clean_remote_url(provider.ssh_str), "https://codeberg.org")
 end
 
 function TestCodeberg:test_single_line_parsing()

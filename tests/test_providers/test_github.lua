@@ -30,8 +30,8 @@ function TestGitHub:test_attributes()
     lu.assertEvalToFalse(provider.always_use_commit_hash_in_url)
 end
 
-function TestGitHub:test_remote_url_parsing()
-    lu.assertEquals(git_utils.parse_remote_url(provider.ssh_str), "https://github.com")
+function TestGitHub:test_remote_url_cleaning()
+    lu.assertEquals(git_utils.clean_remote_url(provider.ssh_str), "https://github.com")
 end
 
 function TestGitHub:test_single_line_parsing()
