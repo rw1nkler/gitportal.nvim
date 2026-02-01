@@ -242,46 +242,52 @@ function M.get_git_url_for_current_file(remote, line1, line2)
     return permalink
 end
 
-function M.open_file_from_git_url(parsed_url)
-    -- First, ensure we are in the same repo as the link
-    local current_location = get_cwd()
-
-    if not current_location:find(parsed_url.repo, 1, true) then
-        -- If we run into this issue, it's possible that the folder containing the repo and the
-        -- repo name are different. So infer the repo name from the relative git path
-        parsed_url.repo = M.get_git_base_directory()
-    end
-
-    M.checkout_branch_or_commit(parsed_url.branch_or_commit)
-
-    -- Now we must craft an absolute path for the file we want to open,
-    -- because we don't know where it is relative to us.
-
-    -- Find the position of the repo_name in the path
-    local start_pos, end_pos = current_location:find(parsed_url.repo, 1, true)
-    if not start_pos then
+local function get_absolute_path(current_location, parsed_url)
+    -- Find the position of the repo name in the path.
+    local start_idx, end_idx = current_location:find(parsed_url.repo, 1, true)
+    if not start_idx then
         cli.log_error(
             "Failed to determine file path. Current location: " .. current_location .. " Repo: " .. parsed_url.repo
         )
         return
     end
-    -- Slice the string to include everything up to and including the repo_name
-    local abs_path = current_location:sub(1, end_pos) .. "/" .. parsed_url.path
+    -- Slice the string to include everything up to and including the repo name.
+    return current_location:sub(1, end_idx) .. "/" .. parsed_url.path
+end
 
-    if parsed_url.start_line then
+local function open(path, start_line, end_line)
+    if start_line then
         if nv_utils.is_valid_buffer_type() then
-            -- If the buftype is normal, i.e. we're already in a file like buftype, we can highlight the lines
-            -- normal
-            vim.cmd.edit(abs_path)
-            nv_utils.select_line_range(parsed_url.start_line, parsed_url.end_line)
+            -- If the buftype is normal, i.e. we're already in a file like buftype,
+            -- we can highlight the lines normal.
+            vim.cmd.edit(path)
+            nv_utils.select_line_range(start_line, end_line)
         else
             -- If our buftype is nofile, i.e. nvimtree, set an autocmd to wait for our buffer to change before
-            -- line highlighting
-            nv_utils.select_line_range_for_new_buffer(parsed_url.start_line, parsed_url.end_line)
-            vim.cmd.edit(abs_path)
+            -- line highlighting.
+            nv_utils.select_line_range_for_new_buffer(start_line, end_line)
+            vim.cmd.edit(path)
         end
     else
-        vim.cmd.edit(abs_path)
+        vim.cmd.edit(path)
+    end
+end
+
+function M.open_file_from_git_url(parsed_url)
+    -- First, ensure we are in the same repo as the link.
+    local current_location = get_cwd()
+    if not current_location:find(parsed_url.repo, 1, true) then
+        -- If we run into this issue, it's possible that the folder containing the repo and the
+        -- repo name are different. So infer the repo name from the relative git path.
+        parsed_url.repo = M.get_git_base_directory()
+    end
+
+    M.checkout_branch_or_commit(parsed_url.branch_or_commit)
+
+    -- We can be anywhere relative to the file.
+    local path = get_absolute_path(current_location, parsed_url)
+    if path then
+        open(path, parsed_url.start_line, parsed_url.end_line)
     end
 end
 
