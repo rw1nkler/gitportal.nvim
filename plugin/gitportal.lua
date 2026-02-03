@@ -19,12 +19,17 @@ end, {
     nargs = "*",
     range = true,
     complete = function(arglead, cmdline, curcol)
-        return cmdline:match("GitPortal%s+%S*$")
-            and (curcol >= #cmdline)
-            and vim.iter(vim.tbl_values(commands))
-                :filter(function(cmd)
-                    return cmd:match("^" .. arglead)
-                end)
-                :totable()
+        if cmdline:match("GitPortal%s+%S*$") and (curcol >= #cmdline) then
+            local cmds = vim.tbl_values(commands)
+            if vim.list_contains(vim.opt.wildoptions:get(), "fuzzy") then
+                return #arglead == 0 and cmds or vim.fn.matchfuzzy(cmds, arglead)
+            else
+                return vim.iter(cmds)
+                    :filter(function(cmd)
+                        return cmd:match("^" .. arglead)
+                    end)
+                    :totable()
+            end
+        end
     end,
 })
