@@ -211,6 +211,10 @@ describe("Git util tests", function()
                 remote_url = "git@selfhost.com:advanced-app",
                 result = "https://selfhost.com/advanced-app",
             },
+            {
+                remote_url = "ssh://git@subdomain.domain.com",
+                result = "https://subdomain.domain.com",
+            },
         }
 
         for _, scenario in ipairs(scenario_map) do
@@ -224,21 +228,24 @@ describe("Git util tests", function()
 
     it("Gets base git host url from provider map", function()
         config.options.git_provider_map = {
-            ["https://www.coolcompany.com"] = { provider = "github", base_url = "random.org" },
+            ["https://www.coolcompany.com"] = { provider = "github", base_url = "https://random.org" },
             ["subdomain.domain.com:00000"] = {
                 provider = "gitlab",
                 base_url = "https://subdomain.domain.com",
             },
         }
 
-        current_git_host = "https://www.coolcompany.com"
-        assert.equals("random.org", git_helper.get_base_git_host_url())
+        current_git_host = "https://www.coolcompany.com/repo"
+        assert.equals("https://random.org/repo", git_helper.get_base_git_host_url())
 
         current_git_host = "git@gitlab.com:gitportal/gitlab-test.git"
         assert.equals("https://gitlab.com/gitportal/gitlab-test", git_helper.get_base_git_host_url())
 
         current_git_host = "ssh://git@subdomain.domain.com:00000/GROUP/PROJECT.git"
         assert.equals("https://subdomain.domain.com/GROUP/PROJECT", git_helper.get_base_git_host_url())
+
+        current_git_host = "ssh://git@subdomain.domain.com:00000/different-project.git"
+        assert.equals("https://subdomain.domain.com/different-project", git_helper.get_base_git_host_url())
     end)
 
     mock.revert(mock_git_helper)
