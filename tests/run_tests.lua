@@ -1,7 +1,0 @@
-package.path = package.path .. ";" .. "./lua/?.lua"
-
-require("tests.test_providers")
-
-local lu = require("luaunit")
-
-os.exit(lu.LuaUnit.run())
