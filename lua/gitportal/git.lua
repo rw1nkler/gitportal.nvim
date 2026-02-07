@@ -29,7 +29,7 @@ end
 function M.get_provider_info_from_map(remote_url)
     if config.options.git_provider_map ~= nil then
         for url, contents in pairs(config.options.git_provider_map) do
-            if string.find(remote_url, url, 0, true) then
+            if remote_url:find(url, 1, true) then
                 return url, contents
             end
         end
@@ -56,7 +56,7 @@ function M.determine_git_host(remote)
     -- No match was found in provider_map. So try to derive the git provider from
     -- the remote URL
     for host, host_info in pairs(git_providers) do
-        if string.find(remote_url, host_info.name, 0, true) then
+        if remote_url:find(host_info.name, 1, true) then
             return host
         end
     end
@@ -66,11 +66,12 @@ function M.determine_git_host(remote)
 end
 
 function M.branch_or_commit_exists(branch_or_commit)
-    return cli.run_command("git show-ref --heads " .. branch_or_commit)
+    local res = cli.run_command("git show-ref --heads " .. branch_or_commit)
+    return res and res ~= ""
 end
 
 function M.is_commit_hash(branch_or_commit)
-    return branch_or_commit:match("^" .. string.rep("%x", 40) .. "$")
+    return branch_or_commit:match("^" .. ("%x"):rep(40) .. "$")
 end
 
 function M.get_git_file_path()
@@ -129,11 +130,11 @@ function M.clean_remote_url(remote_url)
     end
 
     -- Trim/replace common ssh sections with https
-    if string.find(remote_url, "git@ssh", 0, true) then
+    if remote_url:match("git@ssh") then
         remote_url = remote_url:gsub("git@ssh%.", "https://")
-    elseif string.find(remote_url, "ssh://git@", 0, true) then
+    elseif remote_url:match("ssh://git@") then
         remote_url = remote_url:gsub("ssh://git@", "https://")
-    elseif string.find(remote_url, "ssh://", 0, true) then
+    elseif remote_url:match("ssh://") then
         remote_url = remote_url:gsub("ssh://", "https://")
     else
         -- Otherwise, just convert the ssh to a URL like normal
@@ -241,46 +242,52 @@ function M.get_git_url_for_current_file(remote, line1, line2)
     return permalink
 end
 
-function M.open_file_from_git_url(parsed_url)
-    -- First, ensure we are in the same repo as the link
-    local current_location = get_cwd()
+local function get_absolute_path(current_location, parsed_url)
+    -- Find the position of the repo name in the path.
+    local start_idx, end_idx = current_location:find(parsed_url.repo, 1, true)
+    if not start_idx then
+        cli.log_error(
+            "Failed to determine file path. Current location: " .. current_location .. " Repo: " .. parsed_url.repo
+        )
+        return
+    end
+    -- Slice the string to include everything up to and including the repo name.
+    return current_location:sub(1, end_idx) .. "/" .. parsed_url.path
+end
 
-    if not string.find(current_location, parsed_url.repo, 0, true) then
+local function open(path, start_line, end_line)
+    if start_line then
+        if nv_utils.is_valid_buffer_type() then
+            -- If the buftype is normal, i.e. we're already in a file like buftype,
+            -- we can highlight the lines normal.
+            vim.cmd.edit(path)
+            nv_utils.select_line_range(start_line, end_line)
+        else
+            -- If our buftype is nofile, i.e. nvimtree, set an autocmd to wait for our buffer to change before
+            -- line highlighting.
+            nv_utils.select_line_range_for_new_buffer(start_line, end_line)
+            vim.cmd.edit(path)
+        end
+    else
+        vim.cmd.edit(path)
+    end
+end
+
+function M.open_file_from_git_url(parsed_url)
+    -- First, ensure we are in the same repo as the link.
+    local current_location = get_cwd()
+    if not current_location:find(parsed_url.repo, 1, true) then
         -- If we run into this issue, it's possible that the folder containing the repo and the
-        -- repo name are different. So infer the repo name from the relative git path
+        -- repo name are different. So infer the repo name from the relative git path.
         parsed_url.repo = M.get_git_base_directory()
     end
 
     M.checkout_branch_or_commit(parsed_url.branch_or_commit)
 
-    -- Now we must craft an absolute path for the file we want to open, because we don't know where it is relative to us.
-    -- Find the position of the repo_name in the path
-    local start_pos, end_pos = string.find(current_location, parsed_url.repo, 0, true)
-
-    local absolute_file_path
-    if start_pos then
-        -- Slice the string to include everything up to and including the repo_name
-        absolute_file_path = current_location:sub(1, end_pos) .. "/" .. parsed_url.file_path
-    else
-        cli.log_error(
-            "Failed to determine file path. Current location: " .. current_location .. " Repo: " .. parsed_url.repo
-        )
-    end
-
-    if parsed_url.start_line then
-        if nv_utils.is_valid_buffer_type() then
-            -- If the buftype is normal, i.e. we're already in a file like buftype, we can highlight the lines
-            -- normal
-            nv_utils.open_file(absolute_file_path)
-            nv_utils.select_line_range(parsed_url.start_line, parsed_url.end_line)
-        else
-            -- If our buftype is nofile, i.e. nvimtree, set an autocmd to wait for our buffer to change before
-            -- line highlighting
-            nv_utils.select_line_range_for_new_buffer(parsed_url.start_line, parsed_url.end_line)
-            nv_utils.open_file(absolute_file_path)
-        end
-    else
-        nv_utils.open_file(absolute_file_path)
+    -- We can be anywhere relative to the file.
+    local path = get_absolute_path(current_location, parsed_url)
+    if path then
+        open(path, parsed_url.start_line, parsed_url.end_line)
     end
 end
 

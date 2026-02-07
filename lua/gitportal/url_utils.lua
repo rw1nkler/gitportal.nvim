@@ -12,54 +12,51 @@ local function parse_url_remainder(remainder, githost)
     -- (Example of difficult url '/githost/gitlab/tests/run_tests.lua' -> 'githost/gitlab' is the branch name)
     local url_parts = vim.split(remainder, "/")
     local branch_or_commit = ""
-    local file_path = ""
+    local path = ""
 
     for i = 1, #url_parts do
         -- Test branch incrementally
         branch_or_commit = branch_or_commit .. (i > 1 and "/" or "") .. url_parts[i]
-        local branch_exists = git_utils.branch_or_commit_exists(branch_or_commit)
-        if branch_exists and branch_exists ~= "" then
+        if git_utils.branch_or_commit_exists(branch_or_commit) then
             -- Remaining parts are the file path
-            file_path = table.concat(url_parts, "/", i + 1)
+            path = table.concat(url_parts, "/", i + 1)
             break
         elseif git_utils.is_commit_hash(branch_or_commit) then
             -- edge case for onedev urls that ALWAYS have commit hash in them
-            file_path = table.concat(url_parts, "/", i + 1)
+            path = table.concat(url_parts, "/", i + 1)
             break
         end
     end
 
-    -- Trim any of the end url stuff off of out file path
-    local cleaned_file_path = file_path:match("([^\n%?#]+)")
+    -- Trim query or fragment from the end.
+    path = path:match("[^?#]+")
     if githost == "sourcehut" then
-        cleaned_file_path = string.gsub(cleaned_file_path, "^item/", "")
+        path = path:gsub("^item/", "")
     end
 
-    return branch_or_commit, cleaned_file_path
+    return branch_or_commit, path
 end
 
 local function parse_git_provider_url(url, githost)
     local repo, remainder = url:match(git_providers[githost].regex)
-    local branch_or_commit, file_path = parse_url_remainder(remainder, githost)
+    local branch_or_commit, path = parse_url_remainder(remainder, githost)
 
-    return repo, branch_or_commit, file_path
+    return repo, branch_or_commit, path
 end
 
 function M.parse_githost_url(url, remote)
     local githost = git_utils.determine_git_host(remote)
-
-    local repo, branch_or_commit, file_path = parse_git_provider_url(url, githost)
-    local start_line, end_line = git_providers[githost].parse_line_range(url)
-
-    if not repo or not branch_or_commit or not file_path then
+    local repo, branch_or_commit, path = parse_git_provider_url(url, githost)
+    if not repo or not branch_or_commit or not path then
         cli.log_error("Could not successfully parse githost url!")
         return nil
     end
+    local start_line, end_line = git_providers[githost].parse_line_range(url)
 
     return {
         repo = repo,
         branch_or_commit = branch_or_commit,
-        file_path = file_path,
+        path = path,
         start_line = start_line,
         end_line = end_line,
     }
