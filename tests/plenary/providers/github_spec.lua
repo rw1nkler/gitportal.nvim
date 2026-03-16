@@ -1,12 +1,12 @@
-local git_providers = require("gitportal.git_providers")
 local git_utils = require("gitportal.git")
+local providers = require("gitportal.providers")
 
 describe("Github configuration test", function()
     local complete_url = "https://github.com/trevorhauter/gitportal.nvim/blob/main/lua/gitportal/cli.lua"
     local remote_url = "https://github.com/trevorhauter/gitportal.nvim"
     local branch_or_commit = { name = "main", type = "branch" }
     local git_path = "lua/gitportal/cli.lua"
-    local provider = git_providers.github
+    local provider = providers.github
 
     it("Assembles permalinks", function()
         local permalink = provider.assemble_permalink(remote_url, branch_or_commit, git_path)

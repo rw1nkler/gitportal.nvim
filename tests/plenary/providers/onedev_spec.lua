@@ -1,4 +1,4 @@
-local git_providers = require("gitportal.git_providers")
+local providers = require("gitportal.providers")
 
 describe("Onedev configuration tests", function()
     local complete_url =
@@ -6,7 +6,7 @@ describe("Onedev configuration tests", function()
     local remote_url = "http://localhost:6610/advanced-app"
     local branch_or_commit = { name = "3130016177a84bf5e0f36c7c70ad434dca121d4b", type = "commit" }
     local git_path = "components/main.jsx"
-    local provider = git_providers.onedev
+    local provider = providers.onedev
 
     it("Assembles permalinks", function()
         local permalink = provider.assemble_permalink(remote_url, branch_or_commit, git_path)

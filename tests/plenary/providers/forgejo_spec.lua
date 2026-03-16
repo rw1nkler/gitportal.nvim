@@ -1,11 +1,11 @@
-local git_providers = require("gitportal.git_providers")
+local providers = require("gitportal.providers")
 
 describe("Forgejo configuration test", function()
     local complete_url = "http://localhost:3000/trevorhauter/advanced-app/src/branch/main/components/test.py"
     local remote_url = "http://localhost:3000/trevorhauter/advanced-app"
     local branch_or_commit = { name = "main", type = "branch" }
     local git_path = "components/test.py"
-    local provider = git_providers.forgejo
+    local provider = providers.forgejo
 
     it("Assembles permalinks", function()
         local permalink = provider.assemble_permalink(remote_url, branch_or_commit, git_path)

@@ -1,13 +1,13 @@
 local mock = require("luassert.mock")
 
-local cli_helper = require("gitportal.cli")
 local config = require("gitportal.config")
 local git_helper = require("gitportal.git")
-local git_providers = require("gitportal.git_providers")
+local providers = require("gitportal.providers")
+local util = require("gitportal.util")
 
 describe("Git util tests", function()
     local mock_git_helper = mock(git_helper)
-    local mock_cli_helper = mock(cli_helper)
+    local mock_util = mock(util)
     local mock_vim = mock(vim)
 
     local mock_git_root_dir = "/Users/trevorhauter/Code/gitportal.nvim"
@@ -24,7 +24,7 @@ describe("Git util tests", function()
         return mock_git_root_dir
     end
 
-    mock_cli_helper.run_command = function(param)
+    mock_util.sys_command = function(param)
         if param == "git rev-parse --abbrev-ref HEAD" and active_branch_or_commit == commit then
             return "HEAD\n"
         end
@@ -46,10 +46,10 @@ describe("Git util tests", function()
     end
 
     mock_git_helper.get_remote_url = function()
-        if current_git_host == git_providers.github.name then
-            return git_providers.github.url
-        elseif current_git_host == git_providers.gitlab.name then
-            return git_providers.gitlab.url
+        if current_git_host == providers.github.name then
+            return providers.github.url
+        elseif current_git_host == providers.gitlab.name then
+            return providers.gitlab.url
         else
             return current_git_host
         end
@@ -64,7 +64,7 @@ describe("Git util tests", function()
     end)
 
     it("Retrieves branch or commit", function()
-        current_git_host = git_providers.github.name
+        current_git_host = providers.github.name
         active_branch_or_commit = branch
 
         local result = git_helper.get_branch_or_commit(current_git_host)
@@ -89,12 +89,12 @@ describe("Git util tests", function()
     end)
 
     it("Determines git host", function()
-        current_git_host = git_providers.github.name
+        current_git_host = providers.github.name
         local git_host = git_helper.determine_git_host()
 
         assert.equals(current_git_host, git_host)
 
-        current_git_host = git_providers.gitlab.name
+        current_git_host = providers.gitlab.name
         git_host = git_helper.determine_git_host()
 
         assert.equals(current_git_host, git_host)
@@ -249,6 +249,6 @@ describe("Git util tests", function()
     end)
 
     mock.revert(mock_git_helper)
-    mock.revert(mock_cli_helper)
+    mock.revert(mock_util)
     mock.revert(mock_vim)
 end)

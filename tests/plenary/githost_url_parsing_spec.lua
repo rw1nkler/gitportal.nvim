@@ -2,7 +2,7 @@ local mock = require("luassert.mock")
 
 local config = require("gitportal.config")
 local git_helper = require("gitportal.git")
-local url_utils = require("gitportal.url_utils")
+local url_utils = require("gitportal.url")
 
 -- Helper function to validate parsed URLs
 local function assert_parsed_url(url, expected)

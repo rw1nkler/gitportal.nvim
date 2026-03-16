@@ -1,6 +1,6 @@
-local cli = require("gitportal.cli")
-local git_providers = require("gitportal.git_providers")
 local git_utils = require("gitportal.git")
+local providers = require("gitportal.providers")
+local util = require("gitportal.util")
 
 local M = {}
 
@@ -38,7 +38,7 @@ local function parse_url_remainder(remainder, githost)
 end
 
 local function parse_git_provider_url(url, githost)
-    local repo, remainder = url:match(git_providers[githost].regex)
+    local repo, remainder = url:match(providers[githost].regex)
     local branch_or_commit, path = parse_url_remainder(remainder, githost)
 
     return repo, branch_or_commit, path
@@ -48,10 +48,10 @@ function M.parse_githost_url(url, remote)
     local githost = git_utils.determine_git_host(remote)
     local repo, branch_or_commit, path = parse_git_provider_url(url, githost)
     if not repo or not branch_or_commit or not path then
-        cli.log_error("Could not successfully parse githost url!")
+        util.log_error("Could not successfully parse githost url!")
         return nil
     end
-    local start_line, end_line = git_providers[githost].parse_line_range(url)
+    local start_line, end_line = providers[githost].parse_line_range(url)
 
     return {
         repo = repo,

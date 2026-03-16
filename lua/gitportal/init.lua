@@ -1,7 +1,7 @@
-local cli = require("gitportal.cli")
 local config = require("gitportal.config")
 local git_utils = require("gitportal.git")
-local url_utils = require("gitportal.url_utils")
+local url_utils = require("gitportal.url")
+local util = require("gitportal.util")
 
 local M = {}
 
@@ -17,7 +17,7 @@ local function get_git_url(opts)
     if url and url:match("^http") then
         return url
     else
-        cli.log_error("Failed to get URL!")
+        util.log_error("Failed to get URL!")
     end
 end
 
@@ -29,7 +29,7 @@ function M.open_file_in_browser(opts)
 
         local obj, err = pcall(vim.ui.open, url, { cmd = cmd })
         if not obj then
-            cli.log_error("Error attempting to open link: " .. err)
+            util.log_error("Error attempting to open link: " .. err)
         end
     end
 end
@@ -38,7 +38,7 @@ function M.copy_link_to_clipboard(opts)
     local url = get_git_url(opts)
     if url then
         vim.fn.setreg("+", url)
-        cli.log_info("Copied link to system clipboard!")
+        util.log_info("Copied link to system clipboard!")
     end
 end
 

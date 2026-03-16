@@ -1,5 +1,5 @@
-local git_providers = require("gitportal.git_providers")
 local git_utils = require("gitportal.git")
+local providers = require("gitportal.providers")
 
 describe("Codeberg configuration test", function()
     local complete_url = "https://codeberg.org/trevorhauter/advanced-app/src/branch/main/components/test.py"
@@ -7,7 +7,7 @@ describe("Codeberg configuration test", function()
 
     local branch_or_commit = { name = "main", type = "branch" }
     local git_path = "components/test.py"
-    local provider = git_providers.codeberg
+    local provider = providers.codeberg
 
     it("Assembles permalinks", function()
         local permalink = provider.assemble_permalink(remote_url, branch_or_commit, git_path)

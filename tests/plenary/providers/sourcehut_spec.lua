@@ -1,12 +1,12 @@
-local git_providers = require("gitportal.git_providers")
 local git_utils = require("gitportal.git")
+local providers = require("gitportal.providers")
 
 describe("Sourcehut configuration tests", function()
     local complete_url = "https://git.sr.ht/~jmk/neovim/tree/master/item/src/nvim/main.c"
     local remote_url = "https://git.sr.ht/~jmk/neovim"
     local branch_or_commit = { name = "master", type = "branch" }
     local git_path = "src/nvim/main.c"
-    local provider = git_providers.sourcehut
+    local provider = providers.sourcehut
 
     it("Assembles permalinks", function()
         local permalink = provider.assemble_permalink(remote_url, branch_or_commit, git_path)

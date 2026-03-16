@@ -1,12 +1,12 @@
-local git_providers = require("gitportal.git_providers")
 local git_utils = require("gitportal.git")
+local providers = require("gitportal.providers")
 
 describe("Gitlab configuration test", function()
     local complete_url = "https://gitlab.com/gitportal/gitlab-test/-/blob/master/public/index.html"
     local remote_url = "https://gitlab.com/gitportal/gitlab-test"
     local branch_or_commit = { name = "master", type = "branch" }
     local git_path = "public/index.html"
-    local provider = git_providers.gitlab
+    local provider = providers.gitlab
 
     it("Assembles permalinks", function()
         local permalink = provider.assemble_permalink(remote_url, branch_or_commit, git_path)

@@ -1,7 +1,6 @@
-local cli = require("gitportal.cli")
 local config = require("gitportal.config")
-local git_providers = require("gitportal.git_providers")
-local nv_utils = require("gitportal.nv_utils")
+local providers = require("gitportal.providers")
+local util = require("gitportal.util")
 
 local git_root_patterns = { ".git" }
 
@@ -23,7 +22,7 @@ function M.get_git_base_directory()
 end
 
 function M.get_remote_url(remote)
-    return cli.run_command("git config --get remote." .. remote .. ".url")
+    return util.sys_command("git config --get remote." .. remote .. ".url")
 end
 
 function M.get_provider_info_from_map(remote_url)
@@ -55,18 +54,18 @@ function M.determine_git_host(remote)
 
     -- No match was found in provider_map. So try to derive the git provider from
     -- the remote URL
-    for host, host_info in pairs(git_providers) do
+    for host, host_info in pairs(providers) do
         if remote_url:find(host_info.name, 1, true) then
             return host
         end
     end
 
-    cli.log_warning("Could not determine git host!")
+    util.log_warning("Could not determine git host!")
     return nil
 end
 
 function M.branch_or_commit_exists(branch_or_commit)
-    local res = cli.run_command("git show-ref --heads " .. branch_or_commit)
+    local res = util.sys_command("git show-ref --heads " .. branch_or_commit)
     return res and res ~= ""
 end
 
@@ -82,13 +81,13 @@ end
 
 function M.can_open_current_file()
     -- Check to confirm we are in a git repo and not in a nofile like buffer
-    if not nv_utils.is_valid_buffer_type() then
-        cli.log_error("Cannot open current buffer in browser!")
+    if util.is_nofile_buffer() then
+        util.log_error("Cannot open current buffer in browser!")
         return false
     end
 
     if not M.get_git_root_dir() then
-        cli.log_error("Cannot open current buffer in browser. No git repository could be detected!")
+        util.log_error("Cannot open current buffer in browser. No git repository could be detected!")
         return false
     end
 
@@ -96,15 +95,15 @@ function M.can_open_current_file()
 end
 
 function M.get_branch_or_commit(git_host)
-    local branch_or_commit = cli.run_command("git rev-parse --abbrev-ref HEAD")
+    local branch_or_commit = util.sys_command("git rev-parse --abbrev-ref HEAD")
     local revision_type = "branch"
 
     if
         branch_or_commit == "HEAD\n"
         or config.options.always_use_commit_hash_in_url
-        or git_providers[git_host].always_use_commit_hash_in_url
+        or providers[git_host].always_use_commit_hash_in_url
     then
-        branch_or_commit = cli.run_command("git rev-parse HEAD")
+        branch_or_commit = util.sys_command("git rev-parse HEAD")
         revision_type = "commit"
     end
 
@@ -123,7 +122,7 @@ function M.clean_remote_url(remote_url)
     remote_url = remote_url:gsub("%.git$", "")
 
     -- For any of the non-self-hosted git hosts, trim here
-    for _, host_info in pairs(git_providers) do
+    for _, host_info in pairs(providers) do
         if host_info.ssh_str and host_info.url then
             remote_url = remote_url:gsub(host_info.ssh_str .. ":", host_info.url)
         end
@@ -172,7 +171,7 @@ function M.get_base_git_host_url(remote)
     if remote_url then
         base_git_host_url = M.clean_remote_url(remote_url)
     else
-        cli.log_error("Failed to find remote url")
+        util.log_error("Failed to find remote url")
     end
 
     return base_git_host_url
@@ -191,9 +190,9 @@ function M.checkout_branch_or_commit(branch_or_commit)
         end
     end
 
-    local output = cli.run_command("git checkout " .. branch_or_commit)
+    local output = util.sys_command("git checkout " .. branch_or_commit)
     if not output then
-        cli.log_error(
+        util.log_error(
             "\nFailed to switch branches! \n(Could there be unstashed work? Is the commit/branch available locally?)"
         )
     end
@@ -202,7 +201,7 @@ function M.checkout_branch_or_commit(branch_or_commit)
         return
     end
 
-    cli.log_error("Couldn't switch to branch or commit. Config value of '" .. switch_config .. "' is invalid.")
+    util.log_error("Couldn't switch to branch or commit. Config value of '" .. switch_config .. "' is invalid.")
 end
 
 function M.get_git_url_for_current_file(remote, line1, line2)
@@ -212,31 +211,28 @@ function M.get_git_url_for_current_file(remote, line1, line2)
 
     local git_host = M.determine_git_host(remote)
     if not git_host then
-        cli.log_error("Couldn't determine git host!")
+        util.log_error("Couldn't determine git host!")
         return nil
     end
 
     local branch_or_commit = M.get_branch_or_commit(git_host)
     if not branch_or_commit then
-        cli.log_error("Couldn't find the current branch or commit!")
+        util.log_error("Couldn't find the current branch or commit!")
         return nil
     end
 
-    local permalink = git_providers[git_host].assemble_permalink(
-        M.get_base_git_host_url(remote),
-        branch_or_commit,
-        M.get_git_file_path()
-    )
+    local permalink =
+        providers[git_host].assemble_permalink(M.get_base_git_host_url(remote), branch_or_commit, M.get_git_file_path())
     if line1 and line2 then
-        permalink = permalink .. git_providers[git_host].generate_url_params(line1, line2)
+        permalink = permalink .. providers[git_host].generate_url_params(line1, line2)
     elseif vim.fn.mode() ~= "n" or config.options.always_include_current_line then
         -- Current visual selection line range.
         local start_line, end_line = unpack(vim.fn.sort({ vim.fn.line("v"), vim.fn.line(".") }))
-        permalink = permalink .. git_providers[git_host].generate_url_params(start_line, end_line)
+        permalink = permalink .. providers[git_host].generate_url_params(start_line, end_line)
     end
 
     if permalink == nil then
-        cli.log_error("Failed to assemble permalink!")
+        util.log_error("Failed to assemble permalink!")
     end
 
     return permalink
@@ -246,7 +242,7 @@ local function get_absolute_path(current_location, parsed_url)
     -- Find the position of the repo name in the path.
     local start_idx, end_idx = current_location:find(parsed_url.repo, 1, true)
     if not start_idx then
-        cli.log_error(
+        util.log_error(
             "Failed to determine file path. Current location: " .. current_location .. " Repo: " .. parsed_url.repo
         )
         return
@@ -257,16 +253,16 @@ end
 
 local function open(path, start_line, end_line)
     if start_line then
-        if nv_utils.is_valid_buffer_type() then
+        if util.is_nofile_buffer() then
+            -- If our buftype is nofile, i.e. nvimtree, set an autocmd to wait for our buffer to change before
+            -- line highlighting.
+            util.select_line_range_for_new_buffer(start_line, end_line)
+            vim.cmd.edit(path)
+        else
             -- If the buftype is normal, i.e. we're already in a file like buftype,
             -- we can highlight the lines normal.
             vim.cmd.edit(path)
-            nv_utils.select_line_range(start_line, end_line)
-        else
-            -- If our buftype is nofile, i.e. nvimtree, set an autocmd to wait for our buffer to change before
-            -- line highlighting.
-            nv_utils.select_line_range_for_new_buffer(start_line, end_line)
-            vim.cmd.edit(path)
+            util.select_line_range(start_line, end_line)
         end
     else
         vim.cmd.edit(path)

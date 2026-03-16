@@ -1,12 +1,12 @@
-local git_providers = require("gitportal.git_providers")
 local git_utils = require("gitportal.git")
+local providers = require("gitportal.providers")
 
 describe("Bitbucket configuration test", function()
     local complete_url = "https://bitbucket.org/gitportal/gitportal/src/main/components/test.jsx"
     local remote_url = "https://trevor35@bitbucket.org/gitportal/gitportal"
     local branch_or_commit = { name = "main", type = "branch" }
     local git_path = "components/test.jsx"
-    local provider = git_providers.bitbucket
+    local provider = providers.bitbucket
 
     it("Assembles permalinks", function()
         local permalink = provider.assemble_permalink(remote_url, branch_or_commit, git_path)
