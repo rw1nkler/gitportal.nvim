@@ -103,7 +103,7 @@ M.gitlab = {
     regex = "/.+/([^/]+)/%-/blob/(.+)",
 
     assemble_permalink = function(host_url, branch_or_commit, git_path)
-        return table.concat({ host_url, "/-/blob/", branch_or_commit.name, "/", git_path })
+        return table.concat({ host_url, "/blob/", branch_or_commit.name, "/", git_path })
     end,
 
     generate_url_params = function(start_line, end_line)
